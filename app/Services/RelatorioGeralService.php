@@ -9,7 +9,6 @@ use App\Models\Marcacao;
 use App\Models\User;
 use Carbon\CarbonImmutable;
 use Illuminate\Support\Collection;
-use Illuminate\Support\Facades\Cache;
 
 class RelatorioGeralService
 {
@@ -19,12 +18,7 @@ class RelatorioGeralService
      */
     public function gerar(CarbonImmutable $de, CarbonImmutable $ate, ?array $userIds = null): Collection
     {
-        $cacheKey = $this->cacheKey($de, $ate, $userIds);
-
-        /** @var Collection<int, LinhaRelatorio> */
-        return Cache::remember($cacheKey, 300, function () use ($de, $ate, $userIds): Collection {
-            return $this->calcular($de, $ate, $userIds);
-        });
+        return $this->calcular($de, $ate, $userIds);
     }
 
     /**
@@ -102,23 +96,5 @@ class RelatorioGeralService
                 inconsistencias: $inconsistencias,
             );
         });
-    }
-
-    /**
-     * @param  array<int>|null  $userIds
-     */
-    private function cacheKey(CarbonImmutable $de, CarbonImmutable $ate, ?array $userIds): string
-    {
-        $ids = $userIds ? implode(',', $userIds) : 'all';
-
-        return "relatorio:geral:{$de->toDateString()}:{$ate->toDateString()}:{$ids}";
-    }
-
-    public static function invalidateCache(): void
-    {
-        // Clear all relatorio:geral cache keys via tag or pattern
-        // Simple approach: flush the specific prefix keys won't work with file driver,
-        // so we use a version key that gets bumped
-        Cache::forget('relatorio:geral:version');
     }
 }

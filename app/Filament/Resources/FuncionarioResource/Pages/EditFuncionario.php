@@ -8,4 +8,11 @@ use Filament\Resources\Pages\EditRecord;
 class EditFuncionario extends EditRecord
 {
     protected static string $resource = FuncionarioResource::class;
+
+    protected function getHeaderActions(): array
+    {
+        return [
+            FuncionarioResource::redefinirPasswordAction(),
+        ];
+    }
 }

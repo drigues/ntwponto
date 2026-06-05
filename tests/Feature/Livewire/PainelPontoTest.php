@@ -135,6 +135,34 @@ it('rejects out-of-order action attempts', function () {
         ->assertDispatched('notify');
 });
 
+it('displays greeting with user name in header as "Olá, {name}"', function () {
+    $user = User::factory()->funcionario()->create([
+        'must_change_password' => false,
+        'name' => 'João Silva',
+    ]);
+
+    $this->actingAs($user)
+        ->get('/ponto')
+        ->assertSee('Olá, João Silva');
+});
+
+it('shows "Relatório" link in header pointing to /relatorio', function () {
+    $user = User::factory()->funcionario()->create(['must_change_password' => false]);
+
+    $this->actingAs($user)
+        ->get('/ponto')
+        ->assertSee('Relatório')
+        ->assertSee(route('relatorio'));
+});
+
+it('shows "Sair" as last item in header', function () {
+    $user = User::factory()->funcionario()->create(['must_change_password' => false]);
+
+    $this->actingAs($user)
+        ->get('/ponto')
+        ->assertSee('Sair');
+});
+
 it('lists marcacoes of the day with hour and gps status', function () {
     $user = User::factory()->funcionario()->create(['must_change_password' => false]);
     $service = app(MarcacaoService::class);

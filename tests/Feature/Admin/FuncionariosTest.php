@@ -6,6 +6,7 @@ use App\Filament\Resources\FuncionarioResource\Pages\CreateFuncionario;
 use App\Filament\Resources\FuncionarioResource\Pages\EditFuncionario;
 use App\Filament\Resources\FuncionarioResource\Pages\ListFuncionarios;
 use App\Models\User;
+use Illuminate\Support\Facades\Hash;
 use Spatie\Activitylog\Models\Activity;
 
 use function Pest\Livewire\livewire;
@@ -22,7 +23,7 @@ it('lists only users with role funcionario by default', function () {
         ->assertCanNotSeeTableRecords([$admin]);
 });
 
-it('creates funcionario with must_change_password true', function () {
+it('creates funcionario with password and must_change_password true', function () {
     $admin = User::factory()->admin()->create();
 
     $this->actingAs($admin);
@@ -32,6 +33,7 @@ it('creates funcionario with must_change_password true', function () {
             'name' => 'Novo Funcionario',
             'email' => 'novo@empresa.pt',
             'cargo' => 'Programador',
+            'password' => 'SecurePass1',
         ])
         ->call('create')
         ->assertHasNoFormErrors();
@@ -41,9 +43,10 @@ it('creates funcionario with must_change_password true', function () {
     expect($user->role)->toBe(UserRole::Funcionario);
     expect($user->must_change_password)->toBeTrue();
     expect($user->cargo)->toBe('Programador');
+    expect(Hash::check('SecurePass1', $user->password))->toBeTrue();
 });
 
-it('generates a strong random password when none provided', function () {
+it('generates a strong random password when password field is empty', function () {
     $admin = User::factory()->admin()->create();
 
     $this->actingAs($admin);
@@ -58,8 +61,39 @@ it('generates a strong random password when none provided', function () {
 
     $user = User::where('email', 'sempass@empresa.pt')->first();
     expect($user)->not->toBeNull();
-    // Password was set (hashed) — can't be empty
     expect($user->password)->not->toBeNull();
+    expect($user->must_change_password)->toBeTrue();
+});
+
+it('shows generated password notification after creation', function () {
+    $admin = User::factory()->admin()->create();
+
+    $this->actingAs($admin);
+
+    livewire(CreateFuncionario::class)
+        ->fillForm([
+            'name' => 'Notif Test',
+            'email' => 'notif@empresa.pt',
+        ])
+        ->call('create')
+        ->assertHasNoFormErrors()
+        ->assertNotified();
+});
+
+it('enforces password policy on manual password', function () {
+    $admin = User::factory()->admin()->create();
+
+    $this->actingAs($admin);
+
+    // Too short
+    livewire(CreateFuncionario::class)
+        ->fillForm([
+            'name' => 'Weak Pass',
+            'email' => 'weak@empresa.pt',
+            'password' => 'abc',
+        ])
+        ->call('create')
+        ->assertHasFormErrors(['password']);
 });
 
 it('rejects duplicate emails', function () {
@@ -100,7 +134,29 @@ it('resets password and sets must_change_password back to true', function () {
     $oldPassword = $func->password;
 
     livewire(ListFuncionarios::class)
-        ->callTableAction('redefinir_password', $func);
+        ->callTableAction('redefinir_password', $func)
+        ->assertNotified();
+
+    $func->refresh();
+    expect($func->must_change_password)->toBeTrue();
+    expect($func->password)->not->toBe($oldPassword);
+});
+
+it('has redefinir_password header action on edit page', function () {
+    $admin = User::factory()->admin()->create();
+    $func = User::factory()->funcionario()->create([
+        'must_change_password' => false,
+    ]);
+
+    $this->actingAs($admin);
+
+    $oldPassword = $func->password;
+
+    livewire(EditFuncionario::class, [
+        'record' => $func->getRouteKey(),
+    ])
+        ->callAction('redefinir_password')
+        ->assertNotified();
 
     $func->refresh();
     expect($func->must_change_password)->toBeTrue();
@@ -139,6 +195,21 @@ it('logs activity on create/update/delete', function () {
     expect(Activity::where('subject_type', User::class)
         ->where('subject_id', $func->id)
         ->where('event', 'updated')
+        ->exists())->toBeTrue();
+});
+
+it('logs activity on password reset', function () {
+    $admin = User::factory()->admin()->create();
+    $func = User::factory()->funcionario()->create();
+
+    $this->actingAs($admin);
+
+    livewire(ListFuncionarios::class)
+        ->callTableAction('redefinir_password', $func);
+
+    expect(Activity::where('subject_type', User::class)
+        ->where('subject_id', $func->id)
+        ->where('description', 'password_reset')
         ->exists())->toBeTrue();
 });
 

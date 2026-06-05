@@ -111,7 +111,60 @@ it('drill-down link points to relatorio individual with same period', function (
 
     $response = $this->get('/admin/relatorios-geral');
     $response->assertOk();
-    $response->assertSee('Ver detalhe');
+    $response->assertSee('Ver relatório');
+});
+
+it('renders the relatorio geral page successfully for admin', function () {
+    $admin = User::factory()->admin()->create();
+
+    $this->actingAs($admin);
+
+    $response = $this->get('/admin/relatorios-geral');
+    $response->assertOk();
+    $response->assertSee('Relatório geral');
+});
+
+it('displays filters section with date inputs and funcionario select', function () {
+    $admin = User::factory()->admin()->create();
+    $func = User::factory()->funcionario()->create();
+
+    $this->actingAs($admin);
+
+    $response = $this->get('/admin/relatorios-geral');
+    $response->assertOk();
+    $response->assertSee('Data inicial');
+    $response->assertSee('Data final');
+    $response->assertSee('Funcionários');
+    $response->assertSee('Filtrar período');
+});
+
+it('shows empty state when no marcacoes exist in period', function () {
+    $admin = User::factory()->admin()->create();
+    User::factory()->funcionario()->create();
+
+    $this->actingAs($admin);
+
+    $response = $this->get('/admin/relatorios-geral');
+    $response->assertOk();
+    $response->assertSee('Sem marcações neste período');
+});
+
+it('shows table with proper column headers when data exists', function () {
+    $admin = User::factory()->admin()->create();
+    $func = User::factory()->funcionario()->create();
+    $hoje = now()->timezone('Europe/Lisbon')->toDateString();
+
+    Marcacao::factory()->create(['user_id' => $func->id, 'tipo' => TipoMarcacao::Entrada, 'data_hora' => now()->setTime(9, 0), 'data_civil' => $hoje]);
+
+    $this->actingAs($admin);
+
+    $response = $this->get('/admin/relatorios-geral');
+    $response->assertOk();
+    $response->assertSee('Funcionário');
+    $response->assertSee('Dias trabalhados');
+    $response->assertSee('Total horas');
+    $response->assertSee('Média diária');
+    $response->assertSee('Inconsistências');
 });
 
 it('does not include soft-deleted funcionarios by default', function () {

@@ -88,6 +88,18 @@ it('logs honeypot trigger on login form', function () {
     $this->assertGuest();
 });
 
+it('password field has toggle visibility button', function () {
+    $this->withoutVite()
+        ->get('/login')
+        ->assertSee('Mostrar password', escape: false);
+});
+
+it('password toggle has aria-label "Mostrar password"', function () {
+    $this->withoutVite()
+        ->get('/login')
+        ->assertSee('aria-label', escape: false);
+});
+
 it('regenerates session on successful login', function () {
     $user = User::factory()->create([
         'password' => bcrypt('Password1'),

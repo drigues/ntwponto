@@ -1,20 +1,29 @@
 <div>
+    @if($isAdminViewingOther)
+        <a href="/admin/relatorios-geral"
+           class="text-sm text-orange-600 hover:text-orange-800 inline-flex items-center gap-1 mb-4">
+            &larr; Voltar ao relatório geral
+        </a>
+    @endif
+
     <div class="mb-6">
-        <h2 class="text-xl font-semibold text-gray-900">Relatório de {{ $targetUser->name }}</h2>
+        <h2 class="text-xl font-semibold text-gray-900">Relatórios de {{ $targetUser->name }}</h2>
     </div>
 
     {{-- Filtros --}}
     <form wire:submit="filtrar" class="mb-6 flex flex-wrap gap-4 items-end">
         <div>
-            <label for="de" class="block text-sm font-medium text-gray-700">De</label>
-            <input type="date" id="de" wire:model="de" class="mt-1 block rounded-md border-gray-300 shadow-sm focus:border-amber-500 focus:ring-amber-500 sm:text-sm">
+            <label for="de" class="block text-sm font-medium text-gray-700 mb-1">De</label>
+            <input type="date" id="de" wire:model="de"
+                   class="block w-full rounded-lg border border-gray-300 bg-white px-3 py-2.5 text-gray-900 text-base focus:border-orange-500 focus:ring-2 focus:ring-orange-500/20 focus:outline-none">
         </div>
         <div>
-            <label for="ate" class="block text-sm font-medium text-gray-700">Até</label>
-            <input type="date" id="ate" wire:model="ate" class="mt-1 block rounded-md border-gray-300 shadow-sm focus:border-amber-500 focus:ring-amber-500 sm:text-sm">
+            <label for="ate" class="block text-sm font-medium text-gray-700 mb-1">Até</label>
+            <input type="date" id="ate" wire:model="ate"
+                   class="block w-full rounded-lg border border-gray-300 bg-white px-3 py-2.5 text-gray-900 text-base focus:border-orange-500 focus:ring-2 focus:ring-orange-500/20 focus:outline-none">
         </div>
-        <button type="submit" class="inline-flex items-center px-4 py-2 bg-amber-600 text-white text-sm font-medium rounded-md hover:bg-amber-700 focus:outline-none focus:ring-2 focus:ring-amber-500" style="min-height: 44px;">
-            Filtrar período
+        <button type="submit" class="inline-flex items-center px-4 py-2.5 bg-amber-600 text-white text-base font-medium rounded-lg hover:bg-amber-700 focus:outline-none focus:ring-2 focus:ring-amber-500" style="min-height: 44px;">
+            Filtrar
         </button>
     </form>
 
@@ -99,20 +108,210 @@
 
                     @php
                         $saida = $dia->marcacoes->firstWhere('tipo', \App\Enums\TipoMarcacao::Saida);
+                        $isSaidaHoje = $saida && $saida->data_civil === $hoje;
                     @endphp
 
+                    {{-- Detalhes --}}
                     @if($saida && $saida->detalhes)
                         <div class="mt-3 pt-3 border-t border-gray-100">
-                            <p class="text-sm text-gray-500">Detalhes</p>
+                            <p class="text-sm font-medium text-gray-500 mb-1">Detalhes</p>
                             <p class="text-sm text-gray-900">{{ $saida->detalhes }}</p>
+
+                            @if($isSaidaHoje)
+                                <div class="mt-2 flex flex-wrap gap-2" x-data="{ editando: false, confirmarEliminar: false }">
+                                    {{-- Edit mode --}}
+                                    <template x-if="editando">
+                                        <div class="w-full" x-data="{ texto: @js($saida->detalhes) }">
+                                            <textarea
+                                                x-model="texto"
+                                                class="block w-full rounded-lg border border-gray-300 bg-white px-3 py-2.5 text-gray-900 text-base focus:border-orange-500 focus:ring-2 focus:ring-orange-500/20 focus:outline-none"
+                                                rows="3"
+                                                maxlength="2000"
+                                            ></textarea>
+                                            <p class="text-xs text-gray-400 mt-1" x-text="texto.length + ' / 2000'"></p>
+                                            @error('detalhesEditados')
+                                                <p class="text-xs text-red-600 mt-1">{{ $message }}</p>
+                                            @enderror
+                                            <div class="flex gap-2 mt-2">
+                                                <button
+                                                    type="button"
+                                                    class="inline-flex items-center px-3 py-2 bg-amber-600 text-white text-sm font-medium rounded-lg hover:bg-amber-700 focus:outline-none focus:ring-2 focus:ring-amber-500"
+                                                    style="min-height: 44px;"
+                                                    wire:loading.attr="disabled"
+                                                    wire:target="guardarDetalhes"
+                                                    @click="$wire.guardarDetalhes({{ $saida->id }}, texto).then(() => { editando = false })"
+                                                >
+                                                    <span wire:loading.remove wire:target="guardarDetalhes">Guardar detalhes</span>
+                                                    <span wire:loading wire:target="guardarDetalhes">A guardar…</span>
+                                                </button>
+                                                <button
+                                                    type="button"
+                                                    class="inline-flex items-center px-3 py-2 bg-white text-gray-700 text-sm font-medium rounded-lg border border-gray-300 hover:bg-gray-50 focus:outline-none focus:ring-2 focus:ring-amber-500"
+                                                    style="min-height: 44px;"
+                                                    @click="editando = false"
+                                                >
+                                                    Cancelar
+                                                </button>
+                                            </div>
+                                        </div>
+                                    </template>
+
+                                    {{-- Normal mode buttons --}}
+                                    <template x-if="!editando && !confirmarEliminar">
+                                        <div class="flex gap-2">
+                                            <button
+                                                type="button"
+                                                class="inline-flex items-center px-3 py-2 bg-white text-gray-700 text-sm font-medium rounded-lg border border-gray-300 hover:bg-gray-50 focus:outline-none focus:ring-2 focus:ring-amber-500"
+                                                style="min-height: 44px;"
+                                                @click="editando = true"
+                                            >
+                                                Editar detalhes
+                                            </button>
+                                            <button
+                                                type="button"
+                                                class="inline-flex items-center px-3 py-2 bg-white text-red-600 text-sm font-medium rounded-lg border border-gray-300 hover:bg-red-50 focus:outline-none focus:ring-2 focus:ring-red-500"
+                                                style="min-height: 44px;"
+                                                @click="confirmarEliminar = true"
+                                            >
+                                                Eliminar detalhes
+                                            </button>
+                                        </div>
+                                    </template>
+
+                                    {{-- Delete confirmation --}}
+                                    <template x-if="confirmarEliminar">
+                                        <div class="w-full bg-red-50 rounded-lg p-3">
+                                            <p class="text-sm text-gray-900 mb-2">Tens a certeza que queres eliminar os detalhes desta saída?</p>
+                                            <div class="flex gap-2">
+                                                <button
+                                                    type="button"
+                                                    class="inline-flex items-center px-3 py-2 bg-red-600 text-white text-sm font-medium rounded-lg hover:bg-red-700 focus:outline-none focus:ring-2 focus:ring-red-500"
+                                                    style="min-height: 44px;"
+                                                    wire:loading.attr="disabled"
+                                                    wire:target="eliminarDetalhes"
+                                                    wire:click="eliminarDetalhes({{ $saida->id }})"
+                                                >
+                                                    <span wire:loading.remove wire:target="eliminarDetalhes">Eliminar detalhes</span>
+                                                    <span wire:loading wire:target="eliminarDetalhes">A eliminar…</span>
+                                                </button>
+                                                <button
+                                                    type="button"
+                                                    class="inline-flex items-center px-3 py-2 bg-white text-gray-700 text-sm font-medium rounded-lg border border-gray-300 hover:bg-gray-50 focus:outline-none focus:ring-2 focus:ring-amber-500"
+                                                    style="min-height: 44px;"
+                                                    @click="confirmarEliminar = false"
+                                                >
+                                                    Cancelar
+                                                </button>
+                                            </div>
+                                        </div>
+                                    </template>
+                                </div>
+                            @endif
                         </div>
                     @endif
 
+                    {{-- Foto --}}
                     @if($saida && $saida->foto_path)
                         <div class="mt-3 pt-3 border-t border-gray-100">
-                            <a href="{{ $saida->fotoUrlAssinada() }}" target="_blank" rel="noopener noreferrer" class="text-sm text-amber-600 hover:text-amber-800">
-                                Ver foto
+                            <p class="text-sm font-medium text-gray-500 mb-2">Foto</p>
+                            <a href="{{ $saida->fotoUrlAssinada() }}" target="_blank" rel="noopener noreferrer" title="Abrir foto em tamanho completo">
+                                <img src="{{ $saida->fotoUrlAssinada() }}"
+                                     alt="Foto da saída de {{ \Carbon\Carbon::parse($dia->data)->format('d/m/Y') }}"
+                                     class="rounded-lg max-w-full sm:max-w-xs max-h-48 object-cover border border-gray-200 hover:opacity-90 transition-opacity cursor-pointer"
+                                     loading="lazy"
+                                     width="320" height="192">
                             </a>
+
+                            @if($isSaidaHoje)
+                                <div class="mt-2 flex flex-wrap gap-2" x-data="{ confirmarEliminarFoto: false, substituindo: false }">
+                                    {{-- Replace foto mode --}}
+                                    <template x-if="substituindo">
+                                        <div class="w-full">
+                                            <input
+                                                type="file"
+                                                wire:model="fotoSubstituta"
+                                                accept="image/jpeg,image/png,image/webp"
+                                                class="block w-full text-sm text-gray-700 file:mr-3 file:py-2 file:px-4 file:rounded-lg file:border-0 file:text-sm file:font-medium file:bg-amber-50 file:text-amber-700 hover:file:bg-amber-100"
+                                            >
+                                            <div wire:loading wire:target="fotoSubstituta" class="text-sm text-gray-500 mt-1">A carregar…</div>
+                                            @error('fotoSubstituta')
+                                                <p class="text-xs text-red-600 mt-1">{{ $message }}</p>
+                                            @enderror
+                                            <div class="flex gap-2 mt-2">
+                                                <button
+                                                    type="button"
+                                                    class="inline-flex items-center px-3 py-2 bg-amber-600 text-white text-sm font-medium rounded-lg hover:bg-amber-700 focus:outline-none focus:ring-2 focus:ring-amber-500"
+                                                    style="min-height: 44px;"
+                                                    wire:loading.attr="disabled"
+                                                    wire:target="substituirFoto"
+                                                    wire:click="substituirFoto({{ $saida->id }})"
+                                                >
+                                                    <span wire:loading.remove wire:target="substituirFoto">Substituir foto</span>
+                                                    <span wire:loading wire:target="substituirFoto">A substituir…</span>
+                                                </button>
+                                                <button
+                                                    type="button"
+                                                    class="inline-flex items-center px-3 py-2 bg-white text-gray-700 text-sm font-medium rounded-lg border border-gray-300 hover:bg-gray-50 focus:outline-none focus:ring-2 focus:ring-amber-500"
+                                                    style="min-height: 44px;"
+                                                    @click="substituindo = false"
+                                                >
+                                                    Cancelar
+                                                </button>
+                                            </div>
+                                        </div>
+                                    </template>
+
+                                    {{-- Normal mode buttons --}}
+                                    <template x-if="!substituindo && !confirmarEliminarFoto">
+                                        <div class="flex gap-2">
+                                            <button
+                                                type="button"
+                                                class="inline-flex items-center px-3 py-2 bg-white text-gray-700 text-sm font-medium rounded-lg border border-gray-300 hover:bg-gray-50 focus:outline-none focus:ring-2 focus:ring-amber-500"
+                                                style="min-height: 44px;"
+                                                @click="substituindo = true"
+                                            >
+                                                Substituir foto
+                                            </button>
+                                            <button
+                                                type="button"
+                                                class="inline-flex items-center px-3 py-2 bg-white text-red-600 text-sm font-medium rounded-lg border border-gray-300 hover:bg-red-50 focus:outline-none focus:ring-2 focus:ring-red-500"
+                                                style="min-height: 44px;"
+                                                @click="confirmarEliminarFoto = true"
+                                            >
+                                                Eliminar foto
+                                            </button>
+                                        </div>
+                                    </template>
+
+                                    {{-- Delete confirmation --}}
+                                    <template x-if="confirmarEliminarFoto">
+                                        <div class="w-full bg-red-50 rounded-lg p-3">
+                                            <p class="text-sm text-gray-900 mb-2">Tens a certeza que queres eliminar a foto desta saída?</p>
+                                            <div class="flex gap-2">
+                                                <button
+                                                    type="button"
+                                                    class="inline-flex items-center px-3 py-2 bg-red-600 text-white text-sm font-medium rounded-lg hover:bg-red-700 focus:outline-none focus:ring-2 focus:ring-red-500"
+                                                    style="min-height: 44px;"
+                                                    wire:loading.attr="disabled"
+                                                    wire:target="eliminarFoto"
+                                                    wire:click="eliminarFoto({{ $saida->id }})"
+                                                >
+                                                    <span wire:loading.remove wire:target="eliminarFoto">Eliminar foto</span>
+                                                    <span wire:loading wire:target="eliminarFoto">A eliminar…</span>
+                                                </button>
+                                                <button
+                                                    type="button"
+                                                    class="inline-flex items-center px-3 py-2 bg-white text-gray-700 text-sm font-medium rounded-lg border border-gray-300 hover:bg-gray-50 focus:outline-none focus:ring-2 focus:ring-amber-500"
+                                                    style="min-height: 44px;"
+                                                    @click="confirmarEliminarFoto = false"
+                                                >
+                                                    Cancelar
+                                                </button>
+                                            </div>
+                                        </div>
+                                    </template>
+                                </div>
+                            @endif
                         </div>
                     @endif
 

@@ -11,6 +11,7 @@ use BackedEnum;
 use Filament\Actions\Action;
 use Filament\Actions\EditAction;
 use Filament\Forms\Components\TextInput;
+use Filament\Notifications\Notification;
 use Filament\Resources\Resource;
 use Filament\Schemas\Schema;
 use Filament\Support\Icons\Heroicon;
@@ -18,6 +19,7 @@ use Filament\Tables\Columns\TextColumn;
 use Filament\Tables\Table;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Support\Str;
+use Illuminate\Validation\Rules\Password;
 
 class FuncionarioResource extends Resource
 {
@@ -48,6 +50,14 @@ class FuncionarioResource extends Resource
                 TextInput::make('cargo')
                     ->label('Cargo')
                     ->maxLength(100),
+                TextInput::make('password')
+                    ->label('Password')
+                    ->password()
+                    ->revealable()
+                    ->helperText('Deixe vazio para gerar automaticamente.')
+                    ->rule(Password::min(8)->letters()->mixedCase()->numbers())
+                    ->dehydrated(fn (?string $state): bool => filled($state))
+                    ->visibleOn('create'),
             ]);
     }
 
@@ -79,18 +89,38 @@ class FuncionarioResource extends Resource
                     ->color('danger')
                     ->requiresConfirmation()
                     ->action(fn (User $record) => $record->delete()),
-                Action::make('redefinir_password')
-                    ->label('Redefinir password')
-                    ->icon(Heroicon::OutlinedKey)
-                    ->color('warning')
-                    ->requiresConfirmation()
-                    ->action(function (User $record): void {
-                        $record->update([
-                            'password' => Str::random(16),
-                            'must_change_password' => true,
-                        ]);
-                    }),
+                self::redefinirPasswordAction(),
             ]);
+    }
+
+    public static function redefinirPasswordAction(): Action
+    {
+        return Action::make('redefinir_password')
+            ->label('Redefinir password')
+            ->icon(Heroicon::OutlinedKey)
+            ->color('warning')
+            ->requiresConfirmation()
+            ->modalDescription('O funcionário será obrigado a definir uma nova password no próximo acesso.')
+            ->action(function (User $record): void {
+                $password = Str::password(16);
+
+                $record->update([
+                    'password' => $password,
+                    'must_change_password' => true,
+                ]);
+
+                activity()
+                    ->performedOn($record)
+                    ->causedBy(auth()->user())
+                    ->log('password_reset');
+
+                Notification::make()
+                    ->title('Password redefinida')
+                    ->body("Nova password: {$password} — copie agora, não será mostrada novamente.")
+                    ->success()
+                    ->persistent()
+                    ->send();
+            });
     }
 
     public static function getEloquentQuery(): Builder

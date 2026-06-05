@@ -186,3 +186,85 @@ it('returns signed url with 30min expiration', function () {
     expect($url)->toContain('signature=');
     expect($url)->toContain('expires=');
 });
+
+it('shows expanded form with detalhes and foto when proximo tipo is saida', function () {
+    $user = prepareUserForSaida();
+    $this->actingAs($user);
+
+    livewire(PainelPonto::class)
+        ->assertSee('Marcar saída')
+        ->assertSeeHtml('wire:model="detalhes"')
+        ->assertSeeHtml('wire:model="foto"')
+        ->assertSee('O que fizeste hoje? (opcional)');
+});
+
+it('accepts saida with both detalhes and foto', function () {
+    Storage::fake();
+    $user = prepareUserForSaida();
+    $this->actingAs($user);
+
+    $foto = UploadedFile::fake()->image('trabalho.jpg', 800, 600);
+
+    livewire(PainelPonto::class)
+        ->set('foto', $foto)
+        ->call('registarSaida', 'Implementei feature X.', null, null, null)
+        ->assertHasNoErrors();
+
+    $saida = Marcacao::where('user_id', $user->id)
+        ->where('tipo', TipoMarcacao::Saida)
+        ->first();
+
+    expect($saida->detalhes)->toBe('Implementei feature X.');
+    expect($saida->foto_path)->not->toBeNull();
+    Storage::assertExists($saida->foto_path);
+});
+
+it('shows character counter on detalhes textarea', function () {
+    $user = prepareUserForSaida();
+    $this->actingAs($user);
+
+    livewire(PainelPonto::class)
+        ->assertSee('/ 2000');
+});
+
+it('shows "Dia concluído" after saida is registered successfully', function () {
+    $user = prepareUserForSaida();
+    $this->actingAs($user);
+
+    livewire(PainelPonto::class)
+        ->call('registarSaida', null, null, null, null)
+        ->assertSee('Dia concluído')
+        ->assertDontSee('Marcar saída');
+});
+
+it('captures GPS coordinates when available on saida', function () {
+    $user = prepareUserForSaida();
+    $this->actingAs($user);
+
+    livewire(PainelPonto::class)
+        ->call('registarSaida', null, 38.7223340, -9.1393366, null)
+        ->assertHasNoErrors();
+
+    $saida = Marcacao::where('user_id', $user->id)
+        ->where('tipo', TipoMarcacao::Saida)
+        ->first();
+
+    expect((float) $saida->latitude)->toBe(38.722334);
+    expect((float) $saida->longitude)->toBe(-9.1393366);
+    expect($saida->gps_indisponivel)->toBeFalse();
+});
+
+it('registers saida with gps_indisponivel=true when GPS denied', function () {
+    $user = prepareUserForSaida();
+    $this->actingAs($user);
+
+    livewire(PainelPonto::class)
+        ->call('registarSaida', null, null, null, null)
+        ->assertHasNoErrors();
+
+    $saida = Marcacao::where('user_id', $user->id)
+        ->where('tipo', TipoMarcacao::Saida)
+        ->first();
+
+    expect($saida->gps_indisponivel)->toBeTrue();
+});

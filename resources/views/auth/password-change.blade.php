@@ -5,7 +5,8 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta name="csrf-token" content="{{ csrf_token() }}">
     <title>Alterar password - {{ config('app.name') }}</title>
-    <script src="https://cdn.tailwindcss.com"></script>
+    @vite(['resources/css/app.css', 'resources/js/app.js'])
+    <style>[x-cloak] { display: none !important; }</style>
 </head>
 <body class="min-h-screen flex items-center justify-center bg-gray-100">
     <div class="w-full max-w-md bg-white rounded-lg shadow-md p-8">
@@ -24,43 +25,31 @@
             @csrf
 
             <div class="mb-4">
-                <label for="current_password" class="block text-sm font-medium text-gray-700 mb-1">Password actual</label>
-                <input
-                    id="current_password"
-                    type="password"
+                <x-password-input
                     name="current_password"
+                    label="Password actual"
                     required
                     autocomplete="current-password"
-                    class="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-amber-500 focus:border-transparent"
-                    style="font-size: 16px;"
-                >
+                />
             </div>
 
             <div class="mb-4">
-                <label for="password" class="block text-sm font-medium text-gray-700 mb-1">Nova password</label>
-                <input
-                    id="password"
-                    type="password"
+                <x-password-input
                     name="password"
+                    label="Nova password"
+                    help="Mínimo 8 caracteres, letras maiúsculas e minúsculas, e números."
                     required
                     autocomplete="new-password"
-                    class="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-amber-500 focus:border-transparent"
-                    style="font-size: 16px;"
-                >
-                <p class="mt-1 text-xs text-gray-500">Minimo 8 caracteres, letras maiusculas e minusculas, e numeros.</p>
+                />
             </div>
 
             <div class="mb-6">
-                <label for="password_confirmation" class="block text-sm font-medium text-gray-700 mb-1">Confirmar nova password</label>
-                <input
-                    id="password_confirmation"
-                    type="password"
+                <x-password-input
                     name="password_confirmation"
+                    label="Confirmar nova password"
                     required
                     autocomplete="new-password"
-                    class="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-amber-500 focus:border-transparent"
-                    style="font-size: 16px;"
-                >
+                />
             </div>
 
             <button

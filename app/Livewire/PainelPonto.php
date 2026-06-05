@@ -24,6 +24,8 @@ class PainelPonto extends Component
 
     public ?string $tipoForcar = null;
 
+    public ?string $detalhes = null;
+
     /** @var TemporaryUploadedFile|null */
     public $foto = null;
 
