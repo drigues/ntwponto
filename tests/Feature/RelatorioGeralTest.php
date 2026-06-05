@@ -20,7 +20,7 @@ it('defaults to current month and all active funcionarios', function () {
     $func1 = User::factory()->funcionario()->create();
     $func2 = User::factory()->funcionario()->create();
 
-    $hoje = now()->timezone('Europe/Lisbon');
+    $hoje = now()->timezone('America/Fortaleza');
 
     // Complete day for func1
     foreach ([
@@ -49,7 +49,7 @@ it('aggregates dias trabalhados, total horas, média diária per funcionario', f
     $admin = User::factory()->admin()->create();
     $func = User::factory()->funcionario()->create();
 
-    $hoje = now()->timezone('Europe/Lisbon');
+    $hoje = now()->timezone('America/Fortaleza');
 
     // Complete day: 9h work, 1h pause = 8h
     Marcacao::factory()->create(['user_id' => $func->id, 'tipo' => TipoMarcacao::Entrada, 'data_hora' => now()->setTime(9, 0), 'data_civil' => $hoje->toDateString()]);
@@ -69,7 +69,7 @@ it('counts inconsistencias per funcionario', function () {
     $admin = User::factory()->admin()->create();
     $func = User::factory()->funcionario()->create();
 
-    $hoje = now()->timezone('Europe/Lisbon')->toDateString();
+    $hoje = now()->timezone('America/Fortaleza')->toDateString();
 
     // Inconsistent: entrada + saida without pausa
     Marcacao::factory()->create(['user_id' => $func->id, 'tipo' => TipoMarcacao::Entrada, 'data_hora' => now()->setTime(9, 0), 'data_civil' => $hoje]);
@@ -86,7 +86,7 @@ it('filters by selected funcionarios', function () {
     $func1 = User::factory()->funcionario()->create();
     $func2 = User::factory()->funcionario()->create();
 
-    $hoje = CarbonImmutable::now('Europe/Lisbon');
+    $hoje = CarbonImmutable::now('America/Fortaleza');
 
     Marcacao::factory()->create(['user_id' => $func1->id, 'tipo' => TipoMarcacao::Entrada, 'data_hora' => now()->setTime(9, 0), 'data_civil' => $hoje->toDateString()]);
     Marcacao::factory()->create(['user_id' => $func2->id, 'tipo' => TipoMarcacao::Entrada, 'data_hora' => now()->setTime(9, 0), 'data_civil' => $hoje->toDateString()]);
@@ -103,7 +103,7 @@ it('drill-down link points to relatorio individual with same period', function (
     $admin = User::factory()->admin()->create();
     $func = User::factory()->funcionario()->create();
 
-    $hoje = now()->timezone('Europe/Lisbon')->toDateString();
+    $hoje = now()->timezone('America/Fortaleza')->toDateString();
 
     Marcacao::factory()->create(['user_id' => $func->id, 'tipo' => TipoMarcacao::Entrada, 'data_hora' => now()->setTime(9, 0), 'data_civil' => $hoje]);
 
@@ -152,7 +152,7 @@ it('shows empty state when no marcacoes exist in period', function () {
 it('shows table with proper column headers when data exists', function () {
     $admin = User::factory()->admin()->create();
     $func = User::factory()->funcionario()->create();
-    $hoje = now()->timezone('Europe/Lisbon')->toDateString();
+    $hoje = now()->timezone('America/Fortaleza')->toDateString();
 
     Marcacao::factory()->create(['user_id' => $func->id, 'tipo' => TipoMarcacao::Entrada, 'data_hora' => now()->setTime(9, 0), 'data_civil' => $hoje]);
 
@@ -173,7 +173,7 @@ it('does not include soft-deleted funcionarios by default', function () {
     $deleted = User::factory()->funcionario()->create();
     $deleted->delete();
 
-    $hoje = now()->timezone('Europe/Lisbon')->toDateString();
+    $hoje = now()->timezone('America/Fortaleza')->toDateString();
 
     Marcacao::factory()->create(['user_id' => $func->id, 'tipo' => TipoMarcacao::Entrada, 'data_hora' => now()->setTime(9, 0), 'data_civil' => $hoje]);
 

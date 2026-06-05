@@ -27,7 +27,7 @@ class HorasSemanaWidget extends Widget
     {
         $service = app(CalculoHorasService::class);
 
-        $hoje = CarbonImmutable::now('Europe/Lisbon');
+        $hoje = CarbonImmutable::now('America/Fortaleza');
         $monday = $hoje->startOfWeek();
         $sunday = $hoje->endOfWeek();
 
@@ -37,6 +37,8 @@ class HorasSemanaWidget extends Widget
             $diasSemana[] = [
                 'label' => $dia->translatedFormat('D'),
                 'date' => $dia->toDateString(),
+                'shortDate' => $dia->format('d/m'),
+                'isToday' => $dia->toDateString() === $hoje->toDateString(),
             ];
         }
 

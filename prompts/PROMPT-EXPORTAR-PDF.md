@@ -19,7 +19,7 @@ it('pdf contains employee name and cargo')
 it('pdf contains period (de/até) in header')
 it('pdf contains emission date and time')
 it('pdf contains table with columns: Data, Dia, Entrada, Início pausa, Fim pausa, Saída, Total')
-it('pdf table lists each worked day with correct times in Europe/Lisbon')
+it('pdf table lists each worked day with correct times in America/Fortaleza')
 it('pdf shows "—" for missing marcacoes in incomplete days')
 it('pdf footer shows totals: dias trabalhados, total horas, média diária')
 it('pdf does NOT contain foto or detalhes text')
@@ -87,7 +87,7 @@ Regras do layout:
 - Dias com marcações em falta: mostrar **"—"** nas colunas vazias, sem total
 - Dias com inconsistências: assinalar com asterisco (*) e nota de rodapé
 - Nome da empresa: ler de `config('app.name')` ou de uma config dedicada
-- Todas as horas em **Europe/Lisbon**
+- Todas as horas em **America/Fortaleza**
 
 **`resources/views/pdf/extrato-geral.blade.php`:**
 
@@ -357,7 +357,7 @@ O polling corre a cada 5s só enquanto há job pendente. Quando o PDF fica pront
 - [ ] PDF de 1 mês gerado em < 5s (sync)
 - [ ] PDF contém: nome empresa, nome funcionário, cargo, período, data emissão
 - [ ] Tabela com colunas: Data, Dia, Entrada, Início pausa, Fim pausa, Saída, Total
-- [ ] Horas em Europe/Lisbon
+- [ ] Horas em America/Fortaleza
 - [ ] Dias incompletos mostram "—" nas marcações em falta
 - [ ] Rodapé com totais: dias trabalhados, total horas, média diária
 - [ ] **Sem fotos, sem texto de detalhes** — apenas marcações e horas

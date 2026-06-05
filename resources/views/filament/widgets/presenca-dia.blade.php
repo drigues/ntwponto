@@ -11,63 +11,71 @@
             Presença de hoje — {{ \Carbon\Carbon::parse($hoje)->translatedFormat('l, d/m/Y') }}
         </x-slot>
 
-        <div class="grid grid-cols-1 gap-6 md:grid-cols-2">
-            {{-- Presentes --}}
-            <div>
-                <h3 class="mb-3 text-sm font-semibold text-green-700">
-                    Presentes ({{ $presentes->count() }})
-                </h3>
+        {{-- Presentes --}}
+        <div class="space-y-3">
+            <h3 class="text-xs font-semibold uppercase tracking-wide text-gray-500">
+                Presentes ({{ $presentes->count() }})
+            </h3>
 
-                @if($presentes->isEmpty())
-                    <p class="text-sm text-gray-500">Nenhum funcionário deu entrada hoje.</p>
-                @else
-                    <div class="space-y-3">
-                        @foreach($presentes as $item)
-                            <div class="rounded-lg border border-gray-100 bg-gray-50 p-3">
-                                <div class="flex items-center justify-between">
-                                    <div>
-                                        <p class="text-sm font-medium text-gray-900">{{ $item['user']->name }}</p>
-                                        @if($item['user']->cargo)
-                                            <p class="text-xs text-gray-500">{{ $item['user']->cargo }}</p>
-                                        @endif
-                                    </div>
-                                    <span class="inline-flex items-center rounded-full px-2 py-1 text-xs font-medium
-                                        @if($item['status'] === 'A trabalhar') bg-green-100 text-green-700
-                                        @elseif($item['status'] === 'Em pausa') bg-amber-100 text-amber-700
-                                        @else bg-blue-100 text-blue-700
-                                        @endif
-                                    ">
-                                        {{ $item['status'] }}
-                                    </span>
+            @if($presentes->isEmpty())
+                <p class="text-sm text-gray-500">Nenhum funcionário presente.</p>
+            @else
+                <div class="divide-y divide-gray-100">
+                    @foreach($presentes as $item)
+                        <div class="flex items-center justify-between py-3">
+                            <div class="flex items-center gap-3">
+                                <div class="flex h-9 w-9 items-center justify-center rounded-full bg-orange-100 text-sm font-semibold text-orange-700">
+                                    {{ mb_substr($item['user']->name, 0, 1) }}
                                 </div>
-                                <p class="mt-1 text-xs text-gray-500">Entrada: {{ $item['entrada'] }}</p>
+                                <div>
+                                    <p class="text-sm font-medium text-gray-900">
+                                        {{ $item['user']->name }}
+                                        @if($item['user']->cargo)
+                                            <span class="font-normal text-gray-400">· {{ $item['user']->cargo }}</span>
+                                        @endif
+                                    </p>
+                                    <p class="text-xs text-gray-500">
+                                        Entrada: {{ $item['entrada'] }}
+                                    </p>
+                                </div>
                             </div>
-                        @endforeach
-                    </div>
-                @endif
-            </div>
 
-            {{-- Ausentes --}}
-            <div>
-                <h3 class="mb-3 text-sm font-semibold text-amber-700">
+                            @if($item['status'] === 'Dia concluído')
+                                <span class="inline-flex items-center gap-1 rounded-full bg-green-50 px-2.5 py-1 text-xs font-medium text-green-700">
+                                    <span class="h-1.5 w-1.5 rounded-full bg-green-500"></span>
+                                    Dia concluído
+                                </span>
+                            @elseif($item['status'] === 'Em pausa')
+                                <span class="inline-flex items-center gap-1 rounded-full bg-amber-50 px-2.5 py-1 text-xs font-medium text-amber-700">
+                                    <span class="h-1.5 w-1.5 rounded-full bg-amber-500"></span>
+                                    Em pausa
+                                </span>
+                            @else
+                                <span class="inline-flex items-center gap-1 rounded-full bg-blue-50 px-2.5 py-1 text-xs font-medium text-blue-700">
+                                    <span class="h-1.5 w-1.5 rounded-full bg-blue-500 motion-safe:animate-pulse"></span>
+                                    A trabalhar
+                                </span>
+                            @endif
+                        </div>
+                    @endforeach
+                </div>
+            @endif
+        </div>
+
+        {{-- Ausentes --}}
+        @if($ausentes->isNotEmpty())
+            <div class="mt-6 border-t border-gray-100 pt-4">
+                <h3 class="mb-2 text-xs font-semibold uppercase tracking-wide text-gray-500">
                     Ausentes ({{ $ausentes->count() }})
                 </h3>
-
-                @if($ausentes->isEmpty())
-                    <p class="text-sm text-gray-500">Todos os funcionários deram entrada.</p>
-                @else
-                    <div class="space-y-3">
-                        @foreach($ausentes as $user)
-                            <div class="rounded-lg border border-gray-100 bg-gray-50 p-3">
-                                <p class="text-sm font-medium text-gray-900">{{ $user->name }}</p>
-                                @if($user->cargo)
-                                    <p class="text-xs text-gray-500">{{ $user->cargo }}</p>
-                                @endif
-                            </div>
-                        @endforeach
-                    </div>
-                @endif
+                <div class="flex flex-wrap gap-2">
+                    @foreach($ausentes as $user)
+                        <span class="inline-flex items-center rounded-full bg-gray-100 px-2.5 py-1 text-xs font-medium text-gray-600">
+                            {{ $user->name }}
+                        </span>
+                    @endforeach
+                </div>
             </div>
-        </div>
+        @endif
     </x-filament::section>
 </x-filament-widgets::widget>

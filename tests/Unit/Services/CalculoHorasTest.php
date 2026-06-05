@@ -9,7 +9,7 @@ use Carbon\CarbonImmutable;
 beforeEach(function () {
     $this->service = app(CalculoHorasService::class);
     $this->user = User::factory()->funcionario()->create();
-    $this->dia = CarbonImmutable::create(2026, 5, 29, 0, 0, 0, 'Europe/Lisbon');
+    $this->dia = CarbonImmutable::create(2026, 5, 29, 0, 0, 0, 'America/Fortaleza');
 });
 
 it('computes horas trabalhadas correctly', function () {

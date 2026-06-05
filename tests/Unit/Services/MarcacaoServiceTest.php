@@ -96,20 +96,20 @@ it('marks gps_indisponivel when coords are null', function () {
     expect($marcacao->gps_indisponivel)->toBeTrue();
 });
 
-it('uses Europe/Lisbon to define data civil', function () {
-    // In winter (WET = UTC+0), 23:30 UTC on Dec 31 = 23:30 Lisbon = still Dec 31
-    // In summer (WEST = UTC+1), 23:30 UTC on Jun 30 = 00:30 Jul 1 Lisbon
-    $summerNight = CarbonImmutable::create(2026, 6, 30, 23, 30, 0, 'UTC');
+it('uses America/Fortaleza to define data civil', function () {
+    // America/Fortaleza is UTC-3 (no DST)
+    // 02:30 UTC on Jul 1 = 23:30 Jun 30 in Fortaleza (previous day)
+    $lateNightUtc = CarbonImmutable::create(2026, 7, 1, 2, 30, 0, 'UTC');
 
-    $this->travelTo($summerNight);
+    $this->travelTo($lateNightUtc);
 
     $marcacao = $this->service->registar(
         $this->user,
         TipoMarcacao::Entrada,
     );
 
-    // 23:30 UTC in summer = 00:30 Jul 1 in Lisbon
-    expect($marcacao->data_civil)->toBe('2026-07-01');
+    // 02:30 UTC = 23:30 Fortaleza = still Jun 30
+    expect($marcacao->data_civil)->toBe('2026-06-30');
 });
 
 it('enforces unique (user_id, tipo, data_civil)', function () {
@@ -120,7 +120,7 @@ it('enforces unique (user_id, tipo, data_civil)', function () {
         'user_id' => $this->user->id,
         'tipo' => TipoMarcacao::Entrada,
         'data_hora' => now(),
-        'data_civil' => now()->timezone('Europe/Lisbon')->toDateString(),
+        'data_civil' => now()->timezone('America/Fortaleza')->toDateString(),
         'gps_indisponivel' => true,
     ]);
 })->throws(QueryException::class);

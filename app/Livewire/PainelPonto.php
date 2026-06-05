@@ -147,7 +147,7 @@ class PainelPonto extends Component
     {
         /** @var User $user */
         $user = auth()->user();
-        $dataCivil = CarbonImmutable::now('Europe/Lisbon')->toDateString();
+        $dataCivil = CarbonImmutable::now('America/Fortaleza')->toDateString();
 
         return Marcacao::where('user_id', $user->id)
             ->where('data_civil', $dataCivil)

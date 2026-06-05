@@ -176,7 +176,7 @@ it('returns signed url with 30min expiration', function () {
     $marcacao = Marcacao::factory()->create([
         'user_id' => $user->id,
         'tipo' => TipoMarcacao::Saida,
-        'data_civil' => now()->timezone('Europe/Lisbon')->toDateString(),
+        'data_civil' => now()->timezone('America/Fortaleza')->toDateString(),
         'foto_path' => 'marcacoes/fotos/test.jpg',
     ]);
 

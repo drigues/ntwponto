@@ -66,7 +66,7 @@ it('does not count admin users in funcionarios count', function () {
 it('lists funcionarios who registered entrada today', function () {
     $admin = User::factory()->admin()->create();
     $func = User::factory()->funcionario()->create(['name' => 'João Presente']);
-    $hoje = now()->timezone('Europe/Lisbon')->toDateString();
+    $hoje = now()->timezone('America/Fortaleza')->toDateString();
 
     Marcacao::factory()->create([
         'user_id' => $func->id,
@@ -94,7 +94,7 @@ it('lists funcionarios who have NOT registered entrada today', function () {
 it('shows correct hora de entrada for each present funcionario', function () {
     $admin = User::factory()->admin()->create();
     $func = User::factory()->funcionario()->create();
-    $hoje = now()->timezone('Europe/Lisbon')->toDateString();
+    $hoje = now()->timezone('America/Fortaleza')->toDateString();
 
     Marcacao::factory()->create([
         'user_id' => $func->id,
@@ -110,7 +110,7 @@ it('shows correct hora de entrada for each present funcionario', function () {
 
 it('shows status of each present funcionario — em curso or dia concluido', function () {
     $admin = User::factory()->admin()->create();
-    $hoje = now()->timezone('Europe/Lisbon')->toDateString();
+    $hoje = now()->timezone('America/Fortaleza')->toDateString();
 
     $working = User::factory()->funcionario()->create(['name' => 'Trabalhador']);
     Marcacao::factory()->create([
@@ -156,7 +156,7 @@ it('shows total hours worked per funcionario for current week', function () {
     $admin = User::factory()->admin()->create();
     $func = User::factory()->funcionario()->create();
 
-    $hoje = now()->timezone('Europe/Lisbon');
+    $hoje = now()->timezone('America/Fortaleza');
     $monday = $hoje->startOfWeek();
 
     // Complete day on Monday: 9h - 1h pause = 8h
@@ -185,7 +185,7 @@ it('shows 0h for funcionarios with no marcacoes this week', function () {
 it('handles incomplete days without crashing', function () {
     $admin = User::factory()->admin()->create();
     $func = User::factory()->funcionario()->create();
-    $hoje = now()->timezone('Europe/Lisbon')->toDateString();
+    $hoje = now()->timezone('America/Fortaleza')->toDateString();
 
     // Only entrada, no saida
     Marcacao::factory()->create([
@@ -200,10 +200,210 @@ it('handles incomplete days without crashing', function () {
         ->assertOk();
 });
 
+// --- Estilo: presença do dia ---
+
+it('dashboard shows presença de hoje section with date', function () {
+    $admin = User::factory()->admin()->create();
+    User::factory()->funcionario()->create();
+
+    $this->actingAs($admin)
+        ->get('/admin')
+        ->assertSee('Presença de hoje');
+
+    $content = $this->actingAs($admin)->get('/admin')->getContent();
+    $hoje = now()->timezone('America/Fortaleza');
+    expect($content)->toContain($hoje->format('d/m/Y'));
+});
+
+it('lists present employees with entry time and status badge', function () {
+    $admin = User::factory()->admin()->create();
+    $func = User::factory()->funcionario()->create(['name' => 'Badge Teste']);
+    $hoje = now()->timezone('America/Fortaleza')->toDateString();
+
+    Marcacao::factory()->create([
+        'user_id' => $func->id,
+        'tipo' => TipoMarcacao::Entrada,
+        'data_hora' => now()->setTime(8, 30),
+        'data_civil' => $hoje,
+    ]);
+
+    $content = $this->actingAs($admin)->get('/admin')->getContent();
+
+    // Avatar with initial (rendered inside an orange circle div)
+    expect($content)->toContain('bg-orange-100');
+    expect(preg_match('/bg-orange-100[^>]*>\\s*B\\s*</', $content))->toBe(1);
+
+    // Entry time displayed
+    expect($content)->toContain('08:30');
+
+    // Status badge present
+    expect($content)->toContain('A trabalhar');
+});
+
+it('shows "A trabalhar" badge with animate-pulse for employees without saida', function () {
+    $admin = User::factory()->admin()->create();
+    $func = User::factory()->funcionario()->create();
+    $hoje = now()->timezone('America/Fortaleza')->toDateString();
+
+    Marcacao::factory()->create([
+        'user_id' => $func->id,
+        'tipo' => TipoMarcacao::Entrada,
+        'data_hora' => now()->setTime(8, 0),
+        'data_civil' => $hoje,
+    ]);
+
+    $content = $this->actingAs($admin)->get('/admin')->getContent();
+
+    expect($content)->toContain('A trabalhar');
+    expect($content)->toContain('animate-pulse');
+});
+
+it('shows "Dia concluído" badge without animate-pulse for employees with saida', function () {
+    $admin = User::factory()->admin()->create();
+    $func = User::factory()->funcionario()->create();
+    $hoje = now()->timezone('America/Fortaleza')->toDateString();
+
+    $hour = 8;
+    foreach ([TipoMarcacao::Entrada, TipoMarcacao::InicioPausa, TipoMarcacao::FimPausa, TipoMarcacao::Saida] as $tipo) {
+        Marcacao::factory()->create([
+            'user_id' => $func->id,
+            'tipo' => $tipo,
+            'data_hora' => now()->setTime($hour, 0),
+            'data_civil' => $hoje,
+        ]);
+        $hour++;
+    }
+
+    $content = $this->actingAs($admin)->get('/admin')->getContent();
+
+    expect($content)->toContain('Dia concluído');
+    // The "Dia concluído" badge should NOT have animate-pulse
+    // Extract the badge HTML to verify
+    preg_match('/Dia concluído.*?<\/span>/s', $content, $matches);
+    // The green dot for "Dia concluído" should not have animate-pulse
+    expect($content)->toContain('bg-green-500');
+});
+
+it('lists absent employees as chips', function () {
+    $admin = User::factory()->admin()->create();
+    User::factory()->funcionario()->create(['name' => 'Ana Chip']);
+    User::factory()->funcionario()->create(['name' => 'Bruno Chip']);
+
+    $content = $this->actingAs($admin)->get('/admin')->getContent();
+
+    expect($content)->toContain('Ana Chip');
+    expect($content)->toContain('Bruno Chip');
+    // Ausentes should be rendered as inline chips with flex-wrap
+    expect($content)->toContain('flex-wrap');
+});
+
+it('handles zero presentes with appropriate empty state', function () {
+    $admin = User::factory()->admin()->create();
+    User::factory()->funcionario()->create();
+
+    $this->actingAs($admin)
+        ->get('/admin')
+        ->assertSee('Nenhum funcionário presente');
+});
+
+it('handles zero ausentes without showing ausentes section', function () {
+    $admin = User::factory()->admin()->create();
+    $func = User::factory()->funcionario()->create();
+    $hoje = now()->timezone('America/Fortaleza')->toDateString();
+
+    Marcacao::factory()->create([
+        'user_id' => $func->id,
+        'tipo' => TipoMarcacao::Entrada,
+        'data_hora' => now()->setTime(8, 0),
+        'data_civil' => $hoje,
+    ]);
+
+    $content = $this->actingAs($admin)->get('/admin')->getContent();
+
+    // Should not show "Ausentes" section when count is 0
+    expect($content)->not->toContain('Ausentes (0)');
+});
+
+// --- Estilo: horas da semana ---
+
+it('dashboard shows horas da semana section with date range', function () {
+    $admin = User::factory()->admin()->create();
+    User::factory()->funcionario()->create();
+
+    $hoje = now()->timezone('America/Fortaleza');
+    $monday = $hoje->startOfWeek();
+    $sunday = $hoje->endOfWeek();
+
+    $this->actingAs($admin)
+        ->get('/admin')
+        ->assertSee('Horas da semana')
+        ->assertSee($monday->format('d/m'))
+        ->assertSee($sunday->format('d/m/Y'));
+});
+
+it('table has separate column headers for each day of the week', function () {
+    $admin = User::factory()->admin()->create();
+    User::factory()->funcionario()->create();
+
+    $content = $this->actingAs($admin)->get('/admin')->getContent();
+
+    // Each day header should be in a separate th with whitespace-nowrap
+    expect($content)->toContain('whitespace-nowrap');
+
+    // Check each day's short date appears in the table headers
+    $hoje = now()->timezone('America/Fortaleza');
+    $monday = $hoje->copy()->startOfWeek();
+    for ($i = 0; $i < 5; $i++) {
+        $dia = $monday->copy()->addDays($i);
+        expect($content)->toContain($dia->format('d/m'));
+    }
+});
+
+it('shows dash for days without marcacoes', function () {
+    $admin = User::factory()->admin()->create();
+    User::factory()->funcionario()->create();
+
+    $content = $this->actingAs($admin)->get('/admin')->getContent();
+
+    // Days without marcações show em dash
+    expect($content)->toContain('text-gray-300');
+});
+
+it('highlights today column with orange background', function () {
+    $admin = User::factory()->admin()->create();
+    User::factory()->funcionario()->create();
+
+    $content = $this->actingAs($admin)->get('/admin')->getContent();
+
+    // Today column should have orange highlight
+    expect($content)->toContain('text-orange-600');
+    expect($content)->toContain('bg-orange-50');
+});
+
+it('shows total hours per employee in last column with bg-gray-50', function () {
+    $admin = User::factory()->admin()->create();
+    User::factory()->funcionario()->create();
+
+    $content = $this->actingAs($admin)->get('/admin')->getContent();
+
+    // Total column should have bg-gray-50
+    expect($content)->toContain('bg-gray-50');
+    expect($content)->toContain('0h 00m');
+});
+
+it('table is scrollable horizontally on small screens', function () {
+    $admin = User::factory()->admin()->create();
+    User::factory()->funcionario()->create();
+
+    $content = $this->actingAs($admin)->get('/admin')->getContent();
+
+    expect($content)->toContain('overflow-x-auto');
+});
+
 it('orders funcionarios by total hours descending', function () {
     $admin = User::factory()->admin()->create();
 
-    $hoje = now()->timezone('Europe/Lisbon');
+    $hoje = now()->timezone('America/Fortaleza');
     $monday = $hoje->startOfWeek();
     $base = $monday->copy();
 

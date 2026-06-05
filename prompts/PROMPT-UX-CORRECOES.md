@@ -147,7 +147,7 @@ O funcionário não pode corrigir os detalhes nem a foto depois de registar a sa
 
 ### O que implementar
 
-**Regra de negócio — novo:** o funcionário pode editar os seus próprios **detalhes** e **foto** da marcação de saída **apenas no próprio dia** (data_civil = hoje em Europe/Lisbon). Após a meia-noite de Lisboa, fica read-only para o funcionário — apenas o admin pode alterar. Isto mantém coerência com o CLAUDE.md §7.1 ("após saída, dia fechado para o funcionário") mas permite correcção imediata de erros no mesmo dia.
+**Regra de negócio — novo:** o funcionário pode editar os seus próprios **detalhes** e **foto** da marcação de saída **apenas no próprio dia** (data_civil = hoje em America/Fortaleza). Após a meia-noite de Fortaleza, fica read-only para o funcionário — apenas o admin pode alterar. Isto mantém coerência com o CLAUDE.md §7.1 ("após saída, dia fechado para o funcionário") mas permite correcção imediata de erros no mesmo dia.
 
 **Na página de relatório (`/relatorio`) e/ou no painel `/ponto` após "Dia concluído":**
 
@@ -180,7 +180,7 @@ O funcionário não pode corrigir os detalhes nem a foto depois de registar a sa
    {
        // Verificar que a marcação é do user autenticado
        // Verificar que a marcação é tipo=saida
-       // Verificar que data_civil = hoje (Europe/Lisbon)
+       // Verificar que data_civil = hoje (America/Fortaleza)
        // Abrir modo edição inline
    }
    
@@ -221,7 +221,7 @@ O funcionário não pode corrigir os detalhes nem a foto depois de registar a sa
 
 5. **Segurança (PILAR-3):**
    - Verificar **sempre** server-side que `$marcacao->user_id === auth()->id()`
-   - Verificar **sempre** que `data_civil` é hoje (Europe/Lisbon)
+   - Verificar **sempre** que `data_civil` é hoje (America/Fortaleza)
    - Validação MIME real na substituição de foto (mesmas regras do upload original)
    - Ao eliminar foto, apagar o ficheiro do storage (não deixar órfãos)
    - Todas as alterações registadas no `activitylog` com diff (PILAR-2)

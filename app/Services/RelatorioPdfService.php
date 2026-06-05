@@ -52,6 +52,17 @@ class RelatorioPdfService
         return $pdf->download("relatorio-{$user->id}-{$de->toDateString()}-{$ate->toDateString()}.pdf");
     }
 
+    public function inlineGeralPdf(CarbonImmutable $de, CarbonImmutable $ate): Response
+    {
+        $html = $this->renderHtmlGeral($de, $ate);
+
+        /** @var \Barryvdh\DomPDF\PDF $pdf */
+        $pdf = Pdf::loadHTML($html)->setPaper('a4');
+
+        /** @var Response */
+        return $pdf->download("relatorio-geral-{$de->toDateString()}-{$ate->toDateString()}.pdf");
+    }
+
     public function renderHtmlIndividual(User $user, CarbonImmutable $de, CarbonImmutable $ate): string
     {
         $relatorio = $this->individualService->gerar($user, $de, $ate);
@@ -62,7 +73,7 @@ class RelatorioPdfService
             'de' => $de->toDateString(),
             'ate' => $ate->toDateString(),
             'empresa' => config('app.name'),
-            'dataEmissao' => now()->format('d/m/Y'),
+            'dataEmissao' => now()->timezone('America/Fortaleza')->format('d/m/Y \à\s H:i'),
         ])->render();
     }
 
@@ -75,7 +86,7 @@ class RelatorioPdfService
             'de' => $de->toDateString(),
             'ate' => $ate->toDateString(),
             'empresa' => config('app.name'),
-            'dataEmissao' => now()->format('d/m/Y'),
+            'dataEmissao' => now()->timezone('America/Fortaleza')->format('d/m/Y \à\s H:i'),
         ])->render();
     }
 

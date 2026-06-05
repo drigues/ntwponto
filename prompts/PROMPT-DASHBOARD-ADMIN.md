@@ -102,7 +102,7 @@ Usar `StatsOverviewWidget` do Filament com 3 cards numa linha:
 ```
 
 - **Funcionários:** `User::where('role', 'funcionario')->whereNull('deleted_at')->count()`
-- **Presentes hoje:** funcionários com marcação `entrada` no `data_civil` de hoje (Europe/Lisbon)
+- **Presentes hoje:** funcionários com marcação `entrada` no `data_civil` de hoje (America/Fortaleza)
 - **Ausentes hoje:** total funcionários − presentes
 
 Cards com:
@@ -135,7 +135,7 @@ Widget custom (não StatsOverview) com duas secções lado a lado em desktop, em
 
 Para cada **presente**:
 - Nome + cargo
-- Hora de entrada (hora local Lisboa)
+- Hora de entrada (hora local Fortaleza)
 - Status actual:
   - `"A trabalhar"` — tem entrada, sem saída ainda
   - `"Em pausa"` — tem inicio_pausa, sem fim_pausa
@@ -152,7 +152,7 @@ Ordenação:
 
 Dados:
 ```php
-$hoje = now()->timezone('Europe/Lisbon')->toDateString();
+$hoje = now()->timezone('America/Fortaleza')->toDateString();
 
 // Funcionários com entrada hoje
 $presentes = User::where('role', 'funcionario')

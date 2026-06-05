@@ -11,7 +11,7 @@ use Illuminate\Support\Facades\DB;
 
 it('groups marcacoes by data_civil', function () {
     $func = User::factory()->funcionario()->create();
-    $hoje = CarbonImmutable::now('Europe/Lisbon');
+    $hoje = CarbonImmutable::now('America/Fortaleza');
     $ontem = $hoje->subDay();
 
     Marcacao::factory()->create([
@@ -39,7 +39,7 @@ it('groups marcacoes by data_civil', function () {
 it('eager loads to avoid N+1', function () {
     $func = User::factory()->funcionario()->create();
     $admin = User::factory()->admin()->create();
-    $hoje = CarbonImmutable::now('Europe/Lisbon');
+    $hoje = CarbonImmutable::now('America/Fortaleza');
 
     Marcacao::factory()->create([
         'user_id' => $func->id,
@@ -64,24 +64,24 @@ it('eager loads to avoid N+1', function () {
     expect($queryCount)->toBeLessThanOrEqual(2);
 });
 
-it('uses Europe/Lisbon to group days', function () {
+it('uses America/Fortaleza to group days', function () {
     $func = User::factory()->funcionario()->create();
 
-    // Marcação at 23:30 UTC = 00:30 Europe/Lisbon (next day in winter)
-    $utcTime = CarbonImmutable::parse('2026-01-15 23:30:00', 'UTC');
-    $lisbonDate = $utcTime->timezone('Europe/Lisbon')->toDateString(); // 2026-01-16
+    // 02:30 UTC on Jan 16 = 23:30 Jan 15 in Fortaleza (previous day, UTC-3)
+    $utcTime = CarbonImmutable::parse('2026-01-16 02:30:00', 'UTC');
+    $fortalezaDate = $utcTime->timezone('America/Fortaleza')->toDateString(); // 2026-01-15
 
     Marcacao::factory()->create([
         'user_id' => $func->id,
         'tipo' => TipoMarcacao::Entrada,
         'data_hora' => $utcTime,
-        'data_civil' => $lisbonDate,
+        'data_civil' => $fortalezaDate,
     ]);
 
     $service = app(RelatorioIndividualService::class);
-    $de = CarbonImmutable::parse($lisbonDate, 'Europe/Lisbon');
+    $de = CarbonImmutable::parse($fortalezaDate, 'America/Fortaleza');
     $relatorio = $service->gerar($func, $de, $de);
 
     expect($relatorio->dias)->toHaveCount(1);
-    expect($relatorio->dias->first()->data)->toBe($lisbonDate);
+    expect($relatorio->dias->first()->data)->toBe($fortalezaDate);
 });

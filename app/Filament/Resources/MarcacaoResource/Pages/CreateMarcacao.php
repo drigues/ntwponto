@@ -16,7 +16,7 @@ class CreateMarcacao extends CreateRecord
     protected function mutateFormDataBeforeCreate(array $data): array
     {
         $dataHora = Carbon::parse($data['data_hora']);
-        $data['data_civil'] = $dataHora->copy()->timezone('Europe/Lisbon')->toDateString();
+        $data['data_civil'] = $dataHora->copy()->timezone('America/Fortaleza')->toDateString();
         $data['gps_indisponivel'] = true;
         $data['editado_por'] = auth()->id();
         $data['editado_em'] = now();

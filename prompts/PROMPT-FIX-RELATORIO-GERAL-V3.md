@@ -61,7 +61,7 @@ class RelatorioGeral extends Page implements HasForms
 
     public function mount(): void
     {
-        $now = CarbonImmutable::now('Europe/Lisbon');
+        $now = CarbonImmutable::now('America/Fortaleza');
         $this->de = $now->startOfMonth()->format('Y-m-d');
         $this->ate = $now->endOfMonth()->format('Y-m-d');
 

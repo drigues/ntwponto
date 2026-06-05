@@ -25,7 +25,7 @@
 Cria `tests/Feature/SetupTest.php`:
 
 - `it('uses postgres connection')`
-- `it('has timezone Europe/Lisbon')`
+- `it('has timezone America/Fortaleza')`
 - `it('disables debug in non-local environment')`
 - `it('returns security headers on every response')` — X-Content-Type-Options, X-Frame-Options, Referrer-Policy
 - `it('blocks admin paths in robots.txt')` — `/admin`, `/filament`, `/horizon`, `/telescope`, `/_debugbar`
@@ -34,7 +34,7 @@ Cria `tests/Feature/SetupTest.php`:
 
 - `composer create-project laravel/laravel .` (Laravel 11+).
 - Configurar PostgreSQL em `.env` e `.env.testing`.
-- `config/app.php`: `'timezone' => 'Europe/Lisbon'`, `'locale' => 'pt'`.
+- `config/app.php`: `'timezone' => 'America/Fortaleza'`, `'locale' => 'pt_BR'`.
 - Instalar:
   ```bash
   composer require filament/filament:^3 barryvdh/laravel-dompdf spatie/laravel-activitylog \
@@ -196,7 +196,7 @@ Cria `tests/Feature/SetupTest.php`:
 - `it('rejects out-of-order sequence in any combination')`
 - `it('stores latitude and longitude when provided')`
 - `it('marks gps_indisponivel when coords are null')`
-- `it('uses Europe/Lisbon to define data civil')` — marcação às 23:00 UTC de 31/12 = dia 1/1 em Lisboa (no inverno) ou cenário equivalente
+- `it('uses America/Fortaleza to define data civil')` — marcação às 23:00 UTC de 31/12 = dia 1/1 em Fortaleza (no inverno) ou cenário equivalente
 - `it('enforces unique (user_id, tipo, data_civil)')` — constraint DB
 
 `tests/Unit/Services/CalculoHorasTest.php`:
@@ -213,7 +213,7 @@ Cria `tests/Feature/SetupTest.php`:
 
 ### GREEN — implementação
 
-- Migration `marcacoes` com todos os campos da §6 + índices `(user_id, data_hora)` e `(data_hora)` + constraint unique composto sobre `(user_id, tipo, data_civil)` via coluna gerada ou via lógica no service (preferível: coluna gerada `data_civil` derivada de `data_hora` em hora de Lisboa, com unique nessa coluna + user_id + tipo).
+- Migration `marcacoes` com todos os campos da §6 + índices `(user_id, data_hora)` e `(data_hora)` + constraint unique composto sobre `(user_id, tipo, data_civil)` via coluna gerada ou via lógica no service (preferível: coluna gerada `data_civil` derivada de `data_hora` em hora de Fortaleza, com unique nessa coluna + user_id + tipo).
 - Enum `TipoMarcacao` em `app/Enums/`.
 - Model `Marcacao`: casts (incluindo enum), relação `user()`, scopes `doDia`, `doUtilizador`, `doPeriodo`, `comInconsistencias`.
 - DTO `MarcacaoData` (imutável, readonly).
@@ -221,7 +221,7 @@ Cria `tests/Feature/SetupTest.php`:
 - `MarcacaoService`:
   - `registar(User $user, TipoMarcacao $tipo, ?Coordenadas $coords): Marcacao`
   - `proximoTipoEsperado(User $user, CarbonImmutable $dia): ?TipoMarcacao`
-  - Calcula `data_civil` em `Europe/Lisbon` antes de gravar.
+  - Calcula `data_civil` em `America/Fortaleza` antes de gravar.
 - `CalculoHorasService`:
   - `horasDoDia(User $user, CarbonImmutable $dia): ?int` (segundos ou minutos)
   - `temInconsistencias(User $user, CarbonImmutable $dia): bool`
@@ -239,7 +239,7 @@ Cria `tests/Feature/SetupTest.php`:
 
 - Cobertura do `MarcacaoService` ≥ 90% (regras de negócio — PILAR-1).
 - Constraint unique testada com tentativa de duplicação.
-- Caso de fuso horário (UTC vs Lisboa) coberto por teste explícito.
+- Caso de fuso horário (UTC vs Fortaleza) coberto por teste explícito.
 
 ---
 
@@ -276,7 +276,7 @@ Cria `tests/Feature/SetupTest.php`:
   - `navigator.geolocation.getCurrentPosition(...)` com timeout 5s
   - Em sucesso: passar `{lat, lng}` para a action Livewire
   - Em erro/negação/timeout: passar `null` e marcar `gps_indisponivel = true`
-- Lista do dia: hora local Lisboa, ícone se GPS capturado, totais "em curso" se aplicável.
+- Lista do dia: hora local Fortaleza, ícone se GPS capturado, totais "em curso" se aplicável.
 - 4 estados de PILAR-4 em todos os componentes com dados.
 - Acessibilidade: focus visible, `aria-live="polite"` em mensagens, `aria-label` em botões com ícone.
 - Responsividade: mobile-first, touch targets ≥ 44×44, inputs `font-size ≥ 16px`.
@@ -420,7 +420,7 @@ Cria `tests/Feature/SetupTest.php`:
 
 - `it('groups marcacoes by data_civil')`
 - `it('eager loads to avoid N+1')`
-- `it('uses Europe/Lisbon to group days')`
+- `it('uses America/Fortaleza to group days')`
 
 ### GREEN — implementação
 

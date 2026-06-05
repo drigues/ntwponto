@@ -22,9 +22,9 @@
     <div class="space-y-6">
         {{-- Current time --}}
         <div class="text-center">
-            <p class="text-sm text-gray-500">{{ now()->timezone('Europe/Lisbon')->translatedFormat('l, d \d\e F \d\e Y') }}</p>
+            <p class="text-sm text-gray-500">{{ now()->timezone('America/Fortaleza')->translatedFormat('l, d \d\e F \d\e Y') }}</p>
             <p class="text-3xl font-bold text-gray-900 tabular-nums" wire:poll.10s>
-                {{ now()->timezone('Europe/Lisbon')->format('H:i') }}
+                {{ now()->timezone('America/Fortaleza')->format('H:i') }}
             </p>
         </div>
 
@@ -171,7 +171,7 @@
                                     } }}
                                 </span>
                                 <span class="text-sm font-medium text-gray-900 tabular-nums">
-                                    {{ $marcacao->data_hora->timezone('Europe/Lisbon')->format('H:i') }}
+                                    {{ $marcacao->data_hora->timezone('America/Fortaleza')->format('H:i') }}
                                 </span>
                             </div>
                             <div class="flex items-center gap-1 text-xs text-gray-500">

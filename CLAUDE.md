@@ -58,7 +58,7 @@ sentry/sentry-laravel        monitorização de erros
 intervention/image           redimensionamento de fotos
 ```
 
-Fuso horário da aplicação: **Europe/Lisbon** (display).
+Fuso horário da aplicação: **America/Fortaleza** (display).
 Armazenamento de timestamps: **UTC**.
 
 ---
@@ -137,7 +137,7 @@ entrada → inicio_pausa → fim_pausa → saida
 
 - Cada tipo só pode existir **uma vez por dia** por utilizador (constraint unique composto: `user_id + tipo + data_civil`).
 - A sequência é estrita — validar server-side antes de gravar (state machine).
-- O "dia" delimita-se pela data civil em hora de Lisboa.
+- O "dia" delimita-se pela data civil em hora de Fortaleza.
 - Após `saida` registada, o dia fica fechado para o funcionário. Apenas o admin pode reabrir/editar.
 
 ### 7.2 Cálculo de horas trabalhadas no dia
@@ -259,7 +259,7 @@ Sequência          estrita, validada server-side
 GPS                captura no browser, fallback gps_indisponivel=true
 Detalhes/foto      apenas na saída, ambos opcionais; foto máx. 5 MB
 Edição             admin pode criar/editar/eliminar, com audit log
-Fuso horário       Europe/Lisbon (display) — UTC (storage)
+Fuso horário       America/Fortaleza (display) — UTC (storage)
 Registo            sem registo público; admin cria contas
 1.º login          must_change_password força mudança antes do acesso
 Recuperação        password reset por email + redefinição pelo admin
@@ -286,7 +286,7 @@ Aplica-se a DoD de `ENGINEERING-STANDARDS.md`, com os acréscimos:
 [ ] Cálculo de horas correto com dia incompleto (sem inferência)
 [ ] PDF de relatório gerado em < 5s para 1 mês de 1 funcionário
 [ ] PDFs > 30 dias ou multi-funcionário gerados em job assíncrono
-[ ] Fuso Europe/Lisbon consistente em UI e queries
+[ ] Fuso America/Fortaleza consistente em UI e queries
 [ ] Audit log activo em marcações e users
 ```
 

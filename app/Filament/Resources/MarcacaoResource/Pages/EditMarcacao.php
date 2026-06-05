@@ -14,7 +14,7 @@ class EditMarcacao extends EditRecord
     {
         if (isset($data['data_hora'])) {
             $dataHora = Carbon::parse($data['data_hora']);
-            $data['data_civil'] = $dataHora->copy()->timezone('Europe/Lisbon')->toDateString();
+            $data['data_civil'] = $dataHora->copy()->timezone('America/Fortaleza')->toDateString();
         }
 
         $data['editado_por'] = auth()->id();

@@ -14,7 +14,7 @@ it('funcionario sees only own data', function () {
     $func1 = User::factory()->funcionario()->create();
     $func2 = User::factory()->funcionario()->create();
 
-    $hoje = now()->timezone('Europe/Lisbon')->toDateString();
+    $hoje = now()->timezone('America/Fortaleza')->toDateString();
 
     Marcacao::factory()->create([
         'user_id' => $func1->id,
@@ -41,7 +41,7 @@ it('admin sees data of any funcionario', function () {
     $admin = User::factory()->admin()->create();
     $func = User::factory()->funcionario()->create();
 
-    $hoje = now()->timezone('Europe/Lisbon')->toDateString();
+    $hoje = now()->timezone('America/Fortaleza')->toDateString();
 
     Marcacao::factory()->create([
         'user_id' => $func->id,
@@ -59,7 +59,7 @@ it('admin sees data of any funcionario', function () {
 it('defaults to current month when no filter provided', function () {
     $func = User::factory()->funcionario()->create();
 
-    $hoje = now()->timezone('Europe/Lisbon');
+    $hoje = now()->timezone('America/Fortaleza');
     $inicioMes = $hoje->startOfMonth()->toDateString();
     $fimMes = $hoje->endOfMonth()->toDateString();
 
@@ -80,7 +80,7 @@ it('defaults to current month when no filter provided', function () {
 
 it('lists each day with all marcacoes and computed hours', function () {
     $func = User::factory()->funcionario()->create();
-    $hoje = now()->timezone('Europe/Lisbon')->toDateString();
+    $hoje = now()->timezone('America/Fortaleza')->toDateString();
 
     Marcacao::factory()->create([
         'user_id' => $func->id,
@@ -119,7 +119,7 @@ it('lists each day with all marcacoes and computed hours', function () {
 
 it('shows day as "em curso" when incomplete', function () {
     $func = User::factory()->funcionario()->create();
-    $hoje = now()->timezone('Europe/Lisbon')->toDateString();
+    $hoje = now()->timezone('America/Fortaleza')->toDateString();
 
     Marcacao::factory()->create([
         'user_id' => $func->id,
@@ -136,7 +136,7 @@ it('shows day as "em curso" when incomplete', function () {
 
 it('flags day with missing intermediate marcacao', function () {
     $func = User::factory()->funcionario()->create();
-    $hoje = now()->timezone('Europe/Lisbon')->toDateString();
+    $hoje = now()->timezone('America/Fortaleza')->toDateString();
 
     // Entrada + Saida without pausa — inconsistency
     Marcacao::factory()->create([
@@ -161,7 +161,7 @@ it('flags day with missing intermediate marcacao', function () {
 it('marks days edited by admin', function () {
     $admin = User::factory()->admin()->create();
     $func = User::factory()->funcionario()->create();
-    $hoje = now()->timezone('Europe/Lisbon')->toDateString();
+    $hoje = now()->timezone('America/Fortaleza')->toDateString();
 
     Marcacao::factory()->create([
         'user_id' => $func->id,
@@ -180,7 +180,7 @@ it('marks days edited by admin', function () {
 
 it('aggregates totais: dias trabalhados, total horas, média diária', function () {
     $func = User::factory()->funcionario()->create();
-    $hoje = now()->timezone('Europe/Lisbon');
+    $hoje = now()->timezone('America/Fortaleza');
     $ontem = $hoje->copy()->subDay();
 
     // Day 1 — complete day: 9h work, 1h pause = 8h
@@ -210,7 +210,7 @@ it('aggregates totais: dias trabalhados, total horas, média diária', function 
 it('admin can view relatorio of any funcionario via userId query parameter', function () {
     $admin = User::factory()->admin()->create();
     $func = User::factory()->funcionario()->create();
-    $hoje = now()->timezone('Europe/Lisbon')->toDateString();
+    $hoje = now()->timezone('America/Fortaleza')->toDateString();
 
     Marcacao::factory()->create([
         'user_id' => $func->id,
@@ -240,7 +240,7 @@ it('admin drill-down shows funcionario name in title, not admin name', function 
 it('admin drill-down shows funcionario marcacoes, not admin marcacoes', function () {
     $admin = User::factory()->admin()->create();
     $func = User::factory()->funcionario()->create();
-    $hoje = now()->timezone('Europe/Lisbon')->toDateString();
+    $hoje = now()->timezone('America/Fortaleza')->toDateString();
 
     Marcacao::factory()->create([
         'user_id' => $func->id,
@@ -276,7 +276,7 @@ it('admin drill-down preserves date filters from relatorio geral', function () {
 it('funcionario cannot use userId parameter to view another user', function () {
     $func1 = User::factory()->funcionario()->create();
     $func2 = User::factory()->funcionario()->create();
-    $hoje = now()->timezone('Europe/Lisbon')->toDateString();
+    $hoje = now()->timezone('America/Fortaleza')->toDateString();
 
     Marcacao::factory()->create([
         'user_id' => $func1->id,
@@ -294,7 +294,7 @@ it('funcionario cannot use userId parameter to view another user', function () {
 
 it('funcionario without userId param sees own data as before', function () {
     $func = User::factory()->funcionario()->create();
-    $hoje = now()->timezone('Europe/Lisbon')->toDateString();
+    $hoje = now()->timezone('America/Fortaleza')->toDateString();
 
     Marcacao::factory()->create([
         'user_id' => $func->id,
@@ -374,7 +374,7 @@ it('date inputs have text-base class to prevent iOS zoom', function () {
 it('displays foto as inline image when foto_path exists', function () {
     Storage::fake();
     $func = User::factory()->funcionario()->create();
-    $hoje = now()->timezone('Europe/Lisbon')->toDateString();
+    $hoje = now()->timezone('America/Fortaleza')->toDateString();
 
     Storage::put('marcacoes/fotos/test.jpg', 'fake-image-content');
 
@@ -396,7 +396,7 @@ it('displays foto as inline image when foto_path exists', function () {
 it('foto image has alt attribute with date', function () {
     Storage::fake();
     $func = User::factory()->funcionario()->create();
-    $hoje = now()->timezone('Europe/Lisbon')->toDateString();
+    $hoje = now()->timezone('America/Fortaleza')->toDateString();
 
     Storage::put('marcacoes/fotos/test.jpg', 'fake-image-content');
 
@@ -410,7 +410,7 @@ it('foto image has alt attribute with date', function () {
 
     $this->actingAs($func);
 
-    $formattedDate = now()->timezone('Europe/Lisbon')->format('d/m/Y');
+    $formattedDate = now()->timezone('America/Fortaleza')->format('d/m/Y');
 
     livewire(RelatorioIndividual::class)
         ->assertSeeHtml("alt=\"Foto da saída de {$formattedDate}\"");
@@ -419,7 +419,7 @@ it('foto image has alt attribute with date', function () {
 it('foto image has loading lazy attribute', function () {
     Storage::fake();
     $func = User::factory()->funcionario()->create();
-    $hoje = now()->timezone('Europe/Lisbon')->toDateString();
+    $hoje = now()->timezone('America/Fortaleza')->toDateString();
 
     Storage::put('marcacoes/fotos/test.jpg', 'fake-image-content');
 
@@ -440,7 +440,7 @@ it('foto image has loading lazy attribute', function () {
 it('foto links to full size image', function () {
     Storage::fake();
     $func = User::factory()->funcionario()->create();
-    $hoje = now()->timezone('Europe/Lisbon')->toDateString();
+    $hoje = now()->timezone('America/Fortaleza')->toDateString();
 
     Storage::put('marcacoes/fotos/test.jpg', 'fake-image-content');
 
@@ -462,7 +462,7 @@ it('foto links to full size image', function () {
 
 function createCompleteDayForUser(User $user, ?string $detalhes = null, ?string $fotoPath = null, ?string $dataCivil = null): void
 {
-    $dataCivil = $dataCivil ?? now()->timezone('Europe/Lisbon')->toDateString();
+    $dataCivil = $dataCivil ?? now()->timezone('America/Fortaleza')->toDateString();
     $base = now();
 
     Marcacao::factory()->create(['user_id' => $user->id, 'tipo' => TipoMarcacao::Entrada, 'data_hora' => $base->copy()->setTime(9, 0), 'data_civil' => $dataCivil]);
@@ -495,7 +495,7 @@ it('allows employee to edit own saida detalhes on same day', function () {
 
 it('rejects edit of detalhes from a previous day', function () {
     $func = User::factory()->funcionario()->create();
-    $ontem = now()->timezone('Europe/Lisbon')->subDay()->toDateString();
+    $ontem = now()->timezone('America/Fortaleza')->subDay()->toDateString();
     createCompleteDayForUser($func, 'Texto', null, $ontem);
 
     $saida = Marcacao::where('user_id', $func->id)->where('tipo', TipoMarcacao::Saida)->first();
@@ -580,7 +580,7 @@ it('sets detalhes to null on delete', function () {
 
 it('rejects delete of detalhes from previous day', function () {
     $func = User::factory()->funcionario()->create();
-    $ontem = now()->timezone('Europe/Lisbon')->subDay()->toDateString();
+    $ontem = now()->timezone('America/Fortaleza')->subDay()->toDateString();
     createCompleteDayForUser($func, 'Texto', null, $ontem);
 
     $saida = Marcacao::where('user_id', $func->id)->where('tipo', TipoMarcacao::Saida)->first();
@@ -670,7 +670,7 @@ it('deletes old foto file from storage on replacement', function () {
 it('rejects foto replacement from previous day', function () {
     Storage::fake();
     $func = User::factory()->funcionario()->create();
-    $ontem = now()->timezone('Europe/Lisbon')->subDay()->toDateString();
+    $ontem = now()->timezone('America/Fortaleza')->subDay()->toDateString();
 
     Storage::put('marcacoes/fotos/old.jpg', 'old-content');
     createCompleteDayForUser($func, null, 'marcacoes/fotos/old.jpg', $ontem);
@@ -762,7 +762,7 @@ it('sets foto_path to null on delete', function () {
 it('rejects foto delete from previous day', function () {
     Storage::fake();
     $func = User::factory()->funcionario()->create();
-    $ontem = now()->timezone('Europe/Lisbon')->subDay()->toDateString();
+    $ontem = now()->timezone('America/Fortaleza')->subDay()->toDateString();
 
     Storage::put('marcacoes/fotos/test.jpg', 'content');
     createCompleteDayForUser($func, null, 'marcacoes/fotos/test.jpg', $ontem);

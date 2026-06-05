@@ -21,7 +21,7 @@ it('casts tipo to TipoMarcacao enum', function () {
 it('scopes doDia for given date', function () {
     $user = User::factory()->funcionario()->create();
 
-    $today = CarbonImmutable::create(2026, 5, 29, 0, 0, 0, 'Europe/Lisbon');
+    $today = CarbonImmutable::create(2026, 5, 29, 0, 0, 0, 'America/Fortaleza');
     $yesterday = $today->subDay();
 
     Marcacao::factory()->create([
@@ -45,8 +45,8 @@ it('scopes doUtilizador and doPeriodo', function () {
     $user1 = User::factory()->funcionario()->create();
     $user2 = User::factory()->funcionario()->create();
 
-    $start = CarbonImmutable::create(2026, 5, 1, 0, 0, 0, 'Europe/Lisbon');
-    $end = CarbonImmutable::create(2026, 5, 31, 0, 0, 0, 'Europe/Lisbon');
+    $start = CarbonImmutable::create(2026, 5, 1, 0, 0, 0, 'America/Fortaleza');
+    $end = CarbonImmutable::create(2026, 5, 31, 0, 0, 0, 'America/Fortaleza');
 
     Marcacao::factory()->create([
         'user_id' => $user1->id,

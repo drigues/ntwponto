@@ -17,7 +17,7 @@ class ResumoGeralWidget extends StatsOverviewWidget
 
     protected function getStats(): array
     {
-        $hoje = now()->timezone('Europe/Lisbon')->toDateString();
+        $hoje = now()->timezone('America/Fortaleza')->toDateString();
 
         $totalFuncionarios = User::where('role', UserRole::Funcionario)
             ->whereNull('deleted_at')

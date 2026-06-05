@@ -53,8 +53,8 @@ Estrutura obrigatória:
 <!-- Exemplo -->
 <div class="text-center py-12">
     <svg class="mx-auto h-12 w-12 text-gray-400">...</svg>
-    <h3>Ainda não tens pedidos</h3>
-    <p>Quando criares um pedido, aparece aqui.</p>
+    <h3>Você ainda não tem pedidos</h3>
+    <p>Quando criar um pedido, aparecerá aqui.</p>
     <a href="/novo">Criar pedido</a>
 </div>
 ```
@@ -73,7 +73,7 @@ Nunca:
     <input id="email" type="email" aria-describedby="email-error"
            class="border-red-500">
     <p id="email-error" role="alert" class="text-red-600 text-sm mt-1">
-        O email já está registado. Faz login ou recupera a password.
+        O e-mail já está cadastrado. Faça login ou recupere a senha.
     </p>
 </div>
 ```
@@ -100,14 +100,14 @@ Posição: canto superior direito (desktop) · topo centrado (mobile)
 ## Copy — Regras de Escrita
 
 ### Princípios
-- **Directo** — diz o que é, não o que parece
-- **Útil** — cada palavra serve o utilizador, não o produto
-- **Humano** — escreve como falavas, não como um manual
+- **Direto** — diz o que é, não o que parece
+- **Útil** — cada palavra serve o usuário, não o produto
+- **Humano** — escreva como falaria, não como um manual
 - **Honesto** — não promete o que não cumpre
 
 ### Títulos e Headings
 ```
-✅ "Os teus pedidos activos"
+✅ "Seus pedidos ativos"
 ❌ "Gestão De Pedidos"
 ❌ "PEDIDOS"
 ```
@@ -118,32 +118,32 @@ Posição: canto superior direito (desktop) · topo centrado (mobile)
 
 ### Botões e CTAs — verbo + objecto
 ```
-✅ "Guardar perfil"        ← o quê acontece
+✅ "Salvar perfil"         ← o quê acontece
 ✅ "Enviar pedido"         ← o quê acontece
 ✅ "Criar conta gratuita"  ← o quê + benefício
 
 ❌ "Submeter"              ← vago
 ❌ "OK"                    ← sem contexto
 ❌ "Confirmar"             ← o quê?
-❌ "Clica aqui"            ← nunca
+❌ "Clique aqui"           ← nunca
 ```
 
 Botões destrutivos especificam o que é destruído:
 ```
-✅ "Eliminar conta"    ❌ "Eliminar"
+✅ "Excluir conta"     ❌ "Excluir"
 ✅ "Cancelar reserva"  ❌ "Cancelar"
 ```
 
 ### Mensagens de Erro — problema + solução
 ```
-✅ "O email já está registado. Faz login ou recupera a password."
-✅ "Ficheiro demasiado grande. Máximo: 5 MB."
+✅ "O e-mail já está cadastrado. Faça login ou recupere a senha."
+✅ "Arquivo muito grande. Máximo: 5 MB."
 
 ❌ "Campo inválido."
 ❌ "Erro de validação."
 ❌ "422 Unprocessable Entity."
 ```
-Nunca culpar o utilizador. Nunca pontos de exclamação em erros.
+Nunca culpar o usuário. Nunca pontos de exclamação em erros.
 
 ### Labels de Formulário
 - Sentence case, sem dois pontos no final
@@ -153,11 +153,11 @@ Nunca culpar o utilizador. Nunca pontos de exclamação em erros.
 ### O que evitar sempre
 ```
 Nunca:
-  "Clica aqui" como texto de link
+  "Clique aqui" como texto de link
   "Por favor" antes de instruções
-  "Simples", "fácil", "rápido" — mostra, não diz
-  Frases passivas: "O erro foi encontrado" → "Encontrámos um erro"
-  Jargão técnico: "500 Internal Server Error" → "Algo correu mal. Tenta novamente."
+  "Simples", "fácil", "rápido" — mostre, não diga
+  Frases passivas: "O erro foi encontrado" → "Encontramos um erro"
+  Jargão técnico: "500 Internal Server Error" → "Algo deu errado. Tente novamente."
   Eufemismos: "Experiência degradada" → "Está lento"
 ```
 

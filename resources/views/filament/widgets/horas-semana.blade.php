@@ -18,28 +18,45 @@
                 <table class="w-full text-sm">
                     <thead>
                         <tr class="border-b border-gray-200">
-                            <th class="py-2 pr-4 text-left font-medium text-gray-700" scope="col">Funcionário</th>
+                            <th class="whitespace-nowrap px-3 py-3 text-left text-xs font-semibold uppercase tracking-wide text-gray-500" scope="col">
+                                Funcionário
+                            </th>
                             @foreach($diasSemana as $dia)
-                                <th class="px-2 py-2 text-center font-medium text-gray-700" scope="col">{{ $dia['label'] }}</th>
+                                <th class="whitespace-nowrap px-2 py-3 text-center text-xs font-semibold uppercase tracking-wide {{ $dia['isToday'] ? 'text-orange-600' : 'text-gray-500' }}" scope="col">
+                                    {{ $dia['label'] }}
+                                    <span class="block text-[10px] font-normal normal-case text-gray-400">
+                                        {{ $dia['shortDate'] }}
+                                    </span>
+                                </th>
                             @endforeach
-                            <th class="py-2 pl-4 text-right font-medium text-gray-700" scope="col">Total</th>
+                            <th class="whitespace-nowrap bg-gray-50 px-3 py-3 text-center text-xs font-semibold uppercase tracking-wide text-gray-900" scope="col">
+                                Total
+                            </th>
                         </tr>
                     </thead>
                     <tbody class="divide-y divide-gray-100">
                         @foreach($funcionarios as $row)
-                            <tr>
-                                <td class="py-2 pr-4 font-medium text-gray-900">{{ $row['user']->name }}</td>
-                                @foreach($row['dias'] as $diaSeconds)
-                                    <td class="px-2 py-2 text-center text-gray-600">
+                            <tr class="transition-colors hover:bg-gray-50">
+                                <td class="whitespace-nowrap px-3 py-3">
+                                    <span class="block max-w-[200px] truncate font-medium text-gray-900" title="{{ $row['user']->name }}">
+                                        {{ $row['user']->name }}
+                                    </span>
+                                </td>
+                                @foreach($row['dias'] as $index => $diaSeconds)
+                                    <td class="whitespace-nowrap px-2 py-3 text-center {{ $diasSemana[$index]['isToday'] ? 'bg-orange-50/50' : '' }}">
                                         @if($diaSeconds === null)
                                             <span class="text-gray-300">—</span>
                                         @else
-                                            {{ \App\Filament\Widgets\HorasSemanaWidget::formatSeconds($diaSeconds) }}
+                                            <span class="text-xs font-medium text-gray-900">
+                                                {{ \App\Filament\Widgets\HorasSemanaWidget::formatSeconds($diaSeconds) }}
+                                            </span>
                                         @endif
                                     </td>
                                 @endforeach
-                                <td class="py-2 pl-4 text-right font-semibold text-gray-900">
-                                    {{ \App\Filament\Widgets\HorasSemanaWidget::formatSeconds($row['totalSeconds']) }}
+                                <td class="whitespace-nowrap bg-gray-50 px-3 py-3 text-center">
+                                    <span class="text-xs font-semibold text-gray-900">
+                                        {{ \App\Filament\Widgets\HorasSemanaWidget::formatSeconds($row['totalSeconds']) }}
+                                    </span>
                                 </td>
                             </tr>
                         @endforeach

@@ -7,8 +7,16 @@ it('uses postgres connection', function () {
     expect(DB::connection()->getDriverName())->toBe('pgsql');
 });
 
-it('has timezone Europe/Lisbon', function () {
-    expect(config('app.timezone'))->toBe('Europe/Lisbon');
+it('uses America/Fortaleza timezone', function () {
+    expect(config('app.timezone'))->toBe('America/Fortaleza');
+});
+
+it('uses pt_BR as default locale', function () {
+    expect(config('app.locale'))->toBe('pt_BR');
+});
+
+it('formats current time in UTC-3 (Fortaleza)', function () {
+    expect(now()->format('P'))->toBe('-03:00');
 });
 
 it('disables debug in non-local environment', function () {

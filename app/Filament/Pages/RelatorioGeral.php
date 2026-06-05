@@ -54,7 +54,7 @@ class RelatorioGeral extends Page implements HasTable
 
     public function mount(): void
     {
-        $hoje = CarbonImmutable::now('Europe/Lisbon');
+        $hoje = CarbonImmutable::now('America/Fortaleza');
         $this->de = $hoje->startOfMonth()->toDateString();
         $this->ate = $hoje->endOfMonth()->toDateString();
 

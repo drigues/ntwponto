@@ -22,7 +22,7 @@ class MarcacaoFactory extends Factory
             'tipo' => TipoMarcacao::Entrada,
             'data_hora' => $dataHora,
             'data_civil' => (new \DateTimeImmutable($dataHora->format('Y-m-d H:i:s'), new \DateTimeZone('UTC')))
-                ->setTimezone(new \DateTimeZone('Europe/Lisbon'))
+                ->setTimezone(new \DateTimeZone('America/Fortaleza'))
                 ->format('Y-m-d'),
             'gps_indisponivel' => true,
         ];

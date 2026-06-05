@@ -54,7 +54,7 @@ it('admin can edit data_hora of existing marcacao', function () {
         'user_id' => $func->id,
         'tipo' => TipoMarcacao::Entrada,
         'data_hora' => now()->setTime(9, 0),
-        'data_civil' => now()->timezone('Europe/Lisbon')->toDateString(),
+        'data_civil' => now()->timezone('America/Fortaleza')->toDateString(),
     ]);
 
     $this->actingAs($admin);
@@ -80,7 +80,7 @@ it('admin can delete marcacao', function () {
     $marcacao = Marcacao::factory()->create([
         'user_id' => $func->id,
         'tipo' => TipoMarcacao::Entrada,
-        'data_civil' => now()->timezone('Europe/Lisbon')->toDateString(),
+        'data_civil' => now()->timezone('America/Fortaleza')->toDateString(),
     ]);
 
     $this->actingAs($admin);
@@ -94,7 +94,7 @@ it('admin can delete marcacao', function () {
 it('rejects edit that breaks the day sequence', function () {
     $admin = User::factory()->admin()->create();
     $func = User::factory()->funcionario()->create();
-    $dataCivil = now()->timezone('Europe/Lisbon')->toDateString();
+    $dataCivil = now()->timezone('America/Fortaleza')->toDateString();
 
     // Create a valid entrada
     Marcacao::factory()->create([
@@ -125,7 +125,7 @@ it('fills editado_por and editado_em on update', function () {
         'user_id' => $func->id,
         'tipo' => TipoMarcacao::Entrada,
         'data_hora' => now()->setTime(9, 0),
-        'data_civil' => now()->timezone('Europe/Lisbon')->toDateString(),
+        'data_civil' => now()->timezone('America/Fortaleza')->toDateString(),
     ]);
 
     $this->actingAs($admin);
@@ -150,7 +150,7 @@ it('logs activity with before/after diff', function () {
         'user_id' => $func->id,
         'tipo' => TipoMarcacao::Entrada,
         'data_hora' => now()->setTime(9, 0),
-        'data_civil' => now()->timezone('Europe/Lisbon')->toDateString(),
+        'data_civil' => now()->timezone('America/Fortaleza')->toDateString(),
     ]);
 
     $this->actingAs($admin);

@@ -19,11 +19,25 @@ class RelatorioPdfController extends Controller
         $request->validate([
             'de' => ['required', 'date'],
             'ate' => ['required', 'date'],
+            'tipo' => ['nullable', 'string', 'in:individual,geral'],
             'userId' => ['nullable', 'integer', 'exists:users,id'],
         ]);
 
         /** @var User $authUser */
         $authUser = $request->user();
+        $tipo = $request->string('tipo', 'individual')->toString();
+
+        if ($tipo === 'geral') {
+            if ($authUser->role !== UserRole::Admin) {
+                abort(Response::HTTP_FORBIDDEN);
+            }
+
+            $de = CarbonImmutable::parse($request->string('de'));
+            $ate = CarbonImmutable::parse($request->string('ate'));
+
+            return $service->inlineGeralPdf($de, $ate);
+        }
+
         $userId = $request->integer('userId', $authUser->id);
 
         // Funcionario can only download own report

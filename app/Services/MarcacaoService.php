@@ -26,7 +26,7 @@ class MarcacaoService
         ?string $fotoPath = null,
     ): Marcacao {
         $agora = CarbonImmutable::now('UTC');
-        $dataCivil = $agora->setTimezone('Europe/Lisbon')->toDateString();
+        $dataCivil = $agora->setTimezone('America/Fortaleza')->toDateString();
 
         $esperado = $this->proximoTipoEsperado($user, $agora);
 
@@ -83,7 +83,7 @@ class MarcacaoService
 
     public function proximoTipoEsperado(User $user, CarbonImmutable $momento): ?TipoMarcacao
     {
-        $dataCivil = $momento->setTimezone('Europe/Lisbon')->toDateString();
+        $dataCivil = $momento->setTimezone('America/Fortaleza')->toDateString();
 
         $ultimaMarcacao = Marcacao::where('user_id', $user->id)
             ->where('data_civil', $dataCivil)

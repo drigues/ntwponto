@@ -23,7 +23,7 @@ class PresencaDiaWidget extends Widget
      */
     public function getData(): array
     {
-        $hoje = now()->timezone('Europe/Lisbon')->toDateString();
+        $hoje = now()->timezone('America/Fortaleza')->toDateString();
 
         $funcionarios = User::where('role', UserRole::Funcionario)
             ->whereNull('deleted_at')
@@ -38,7 +38,7 @@ class PresencaDiaWidget extends Widget
             $entrada = $marcacoesHoje->firstWhere('tipo', TipoMarcacao::Entrada);
 
             if ($entrada) {
-                $horaEntrada = $entrada->data_hora->timezone('Europe/Lisbon')->format('H:i');
+                $horaEntrada = $entrada->data_hora->timezone('America/Fortaleza')->format('H:i');
 
                 $hasSaida = $marcacoesHoje->contains('tipo', TipoMarcacao::Saida);
                 $hasInicioPausa = $marcacoesHoje->contains('tipo', TipoMarcacao::InicioPausa);

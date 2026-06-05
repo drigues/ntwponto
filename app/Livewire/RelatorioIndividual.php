@@ -37,7 +37,7 @@ class RelatorioIndividual extends Component
         /** @var User $authUser */
         $authUser = auth()->user();
 
-        $hoje = CarbonImmutable::now('Europe/Lisbon');
+        $hoje = CarbonImmutable::now('America/Fortaleza');
 
         // Read from mount params (Livewire test helper) or query string (HTTP)
         $requestedDe = $de ?? request()->query('de');
@@ -219,7 +219,7 @@ class RelatorioIndividual extends Component
             CarbonImmutable::parse($this->ate),
         );
 
-        $hoje = CarbonImmutable::now('Europe/Lisbon')->toDateString();
+        $hoje = CarbonImmutable::now('America/Fortaleza')->toDateString();
         $isAdminViewingOther = $authUser->role === UserRole::Admin && $targetUser->id !== $authUser->id;
 
         return view('livewire.relatorio-individual', [
@@ -234,7 +234,7 @@ class RelatorioIndividual extends Component
     {
         /** @var User $authUser */
         $authUser = auth()->user();
-        $hoje = CarbonImmutable::now('Europe/Lisbon')->toDateString();
+        $hoje = CarbonImmutable::now('America/Fortaleza')->toDateString();
 
         $marcacao = Marcacao::find($marcacaoId);
 
